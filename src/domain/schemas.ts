@@ -171,7 +171,7 @@ export const FoodLog = z.object({
   amount: z.number().positive(), // grams or ml
   portionLabel: z.string().optional(),
   note: z.string().optional(),
-  photoId: z.string().optional(),
+  photoDataUrl: z.string().optional(),
   createdAt: iso,
 });
 export type FoodLog = z.infer<typeof FoodLog>;
