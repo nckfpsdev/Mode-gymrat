@@ -13,7 +13,7 @@ Executado em 2026-12-01 no ambiente de build (Linux, Node 22, JDK 21, Android SD
 | Acessibilidade automatizada (nomes acessíveis de botões, switches, rádios, campos, imagens) | Playwright | ✅ 0 pendências após correção de 23 campos sem rótulo e 3 switches sem nome |
 | Build web | `npm run build` | ✅ |
 | APK de depuração | `./gradlew assembleDebug` | ✅ `app-debug.apk` gerado (ver seção Android) |
-| AAB de release (não assinado) | `./gradlew bundleRelease` | ver seção Android |
+| AAB de release (não assinado) | `./gradlew bundleRelease` | ✅ `app-release.aab` gerado (21,3 MB) |
 | Execução em aparelho/emulador Android | — | ⚠️ **não executado** (sem dispositivo/emulador no ambiente) |
 
 ## Testes unitários e de integração (`src/domain/__tests__/`)
@@ -40,8 +40,9 @@ Executado em 2026-12-01 no ambiente de build (Linux, Node 22, JDK 21, Android SD
 |---|---|
 | `cap sync` com 8 plugins (app, haptics, local-notifications, status-bar, splash-screen, filesystem, sqlite, barcode-scanning) | ✅ |
 | Compilação Kotlin (`HealthConnectPlugin.kt`, `PermissionsRationaleActivity.kt`) | ✅ (após renomear `requestPermissions` → `requestHealthPermissions`, que colidia com o método da classe base) |
-| `assembleDebug` | ✅ APK gerado |
-| `bundleRelease` (AAB não assinado; assinatura via `keystore.properties`) | ver commit final |
+| `assembleDebug` | ✅ `app-debug.apk` (39,9 MB), `com.hypertrophyos.app` 3.0.0 (3000), minSdk 26, targetSdk 36, assinatura de debug válida (`apksigner verify`), classe `HealthConnectPlugin` presente no dex, web app empacotado em `assets/public` |
+| `bundleRelease` (AAB não assinado; assinatura via `keystore.properties`) | ✅ |
+| Permissões no manifesto final | INTERNET, CAMERA, 7 leituras do Health Connect, VIBRATE, POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, RECEIVE_BOOT_COMPLETED, WAKE_LOCK, ACCESS_NETWORK_STATE; USE_BIOMETRIC/USE_FINGERPRINT são mescladas pelo plugin SQLite (não usadas pelo app) |
 | Instalação, inicialização, persistência SQLite, notificações, permissões, botão voltar, Health Connect, revogação | ⚠️ **não testados** — sem aparelho/emulador. Use o checklist de `docs/ANDROID.md`. |
 
 Falhas transitórias observadas: downloads do Maven Central retornaram HTTP 429 durante a resolução de dependências; resolvido com novas tentativas (sem alterar código).

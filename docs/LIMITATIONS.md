@@ -33,5 +33,7 @@ Lista honesta do que **não** está completo ou não foi verificado nesta versã
 
 ## Build
 
+- O plugin `@capacitor-community/sqlite` adiciona `USE_BIOMETRIC`/`USE_FINGERPRINT` ao manifesto final, embora o app não use biometria.
+
 - APK de **release assinado** depende da sua chave (instruções em `docs/ANDROID.md`); este repositório gera o APK de depuração.
 - O bundle JavaScript principal (~500 kB) e o de gráficos (~490 kB) poderiam ser divididos ainda mais.
