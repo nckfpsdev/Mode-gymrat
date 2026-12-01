@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hypertrophy OS</string>
+    <string name="title_activity_main">Hypertrophy OS</string>
+    <string name="package_name">com.hypertrophyos.app</string>
+    <string name="custom_url_scheme">com.hypertrophyos.app</string>
+    <string name="health_permissions_rationale">Hypertrophy OS — uso de dados de saúde\n\nCom sua permissão, o app LÊ do Health Connect: sessões de sono, peso, passos, frequência cardíaca de repouso, variabilidade da frequência cardíaca, sessões de exercício e energia ativa.\n\nPara quê: exibir esses dados no Sleep Lab, no Recovery Lab e na Evolução Corporal, sempre identificados como estimativas de dispositivo (não medições clínicas).\n\nPrivacidade: os dados ficam somente neste aparelho, no armazenamento privado do app. Nada é enviado a servidores. O app não grava dados no Health Connect. Você pode revogar as permissões a qualquer momento nas configurações do Health Connect.</string>
+</resources>

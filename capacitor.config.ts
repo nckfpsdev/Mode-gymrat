@@ -9,6 +9,10 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
   },
   plugins: {
+    SystemBars: {
+      insetsHandling: 'css',
+      style: 'DARK',
+    },
     SplashScreen: {
       launchShowDuration: 600,
       backgroundColor: '#0C0E10',

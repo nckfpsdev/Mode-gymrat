@@ -35,7 +35,7 @@ interface HCRecord {
 
 interface HealthConnectPlugin {
   availability(): Promise<{ status: 'available' | 'not_installed' | 'update_required' | 'unsupported' }>;
-  requestPermissions(o: { types: HCType[] }): Promise<{ granted: HCType[] }>;
+  requestHealthPermissions(o: { types: HCType[] }): Promise<{ granted: HCType[] }>;
   getGrantedPermissions(): Promise<{ granted: HCType[] }>;
   read(o: { type: HCType; start: string; end: string }): Promise<{ records: HCRecord[] }>;
   openSettings(): Promise<void>;
@@ -52,7 +52,7 @@ export async function hcAvailability(): Promise<'available' | 'not_installed' | 
   }
 }
 
-export const hcRequest = (types: HCType[]) => HC.requestPermissions({ types });
+export const hcRequest = (types: HCType[]) => HC.requestHealthPermissions({ types });
 export const hcGranted = () => HC.getGrantedPermissions();
 export const hcOpenSettings = () => HC.openSettings();
 
