@@ -59,7 +59,7 @@ export default function Recovery() {
         </Disclosure>
         <div className="mt-3 flex items-center justify-between">
           <span className="text-xs text-text-2">Exibir índice numérico</span>
-          <div className="w-14"><Toggle checked={c.prefs.recoveryScoreEnabled} onChange={(v) => actions.updatePrefs({ recoveryScoreEnabled: v })} label="" /></div>
+          <div className="w-14"><Toggle checked={c.prefs.recoveryScoreEnabled} onChange={(v) => actions.updatePrefs({ recoveryScoreEnabled: v })} label="" ariaLabel="Exibir índice numérico de recuperação" /></div>
         </div>
       </Card>
 
@@ -73,7 +73,7 @@ export default function Recovery() {
           <li>Sono: deitar às {c.prefs.sleep.bedtime}; cafeína só até {c.prefs.sleep.caffeineCutoff}.</li>
           <li>Proteína: {c.plan?.proteinG ?? '—'} g distribuídos em 4+ refeições, também nos dias sem treino.</li>
         </ul>
-        <p className="mt-3 text-xs text-text-3">Descanso cumprido: {restDaysKept} de {restDaysPlanned} dias de recuperação nos últimos 7.</p>
+        {c.s.sessions.length > 0 && <p className="mt-3 text-xs text-text-3">Descanso cumprido: {restDaysKept} de {restDaysPlanned} dias de recuperação nos últimos 7.</p>}
       </Card>
 
       <Card>

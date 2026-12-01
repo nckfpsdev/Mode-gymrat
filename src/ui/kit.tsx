@@ -409,7 +409,7 @@ export function Scale({ value, onChange, min = 1, max = 5, low, high, label }: {
   );
 }
 
-export function Toggle({ checked, onChange, label, description }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; description?: ReactNode }) {
+export function Toggle({ checked, onChange, label, description, ariaLabel }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; description?: ReactNode; ariaLabel?: string }) {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-4 py-2">
       <span className="min-w-0">
@@ -419,6 +419,7 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
       <button
         role="switch"
         aria-checked={checked}
+        aria-label={ariaLabel ?? (typeof label === 'string' && label ? label : undefined)}
         onClick={(e) => {
           e.preventDefault();
           tap();
