@@ -14,7 +14,7 @@ O backup contém todas as coleções (perfil, metas, planos, alimentação, trei
 Formato:
 
 ```json
-{ "app": "hypertrophy-os", "schemaVersion": 2, "exportedAt": "…", "data": { "profile": [...], "foodLogs": [...], ... } }
+{ "app": "hypertrophy-os", "schemaVersion": 3, "exportedAt": "…", "data": { "profile": [...], "foodLogs": [...], ... } }
 ```
 
 ## Restaurar

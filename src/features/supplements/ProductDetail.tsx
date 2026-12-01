@@ -24,6 +24,8 @@ export default function ProductDetail({ params }: { params: Record<string, strin
   const m = productMetrics(p);
   const why = whyForMe(p, recs, input);
   const linkedPlan = c.s.supplementPlans.find((x) => x.active && x.productId === p.id);
+  const creatinePlan = c.s.supplementPlans.find((x) => x.active && x.ingredientId === 'creatine' && x.doseUnit === 'g');
+  const creatineDaily = creatinePlan ? creatinePlan.dose * creatinePlan.servingsPerDay : 0;
 
   return (
     <Page title={p.name} subtitle={`${p.manufacturer} · ${p.category}`} back="/suplementos" actions={<Button size="sm" icon={Pencil} onClick={() => setEdit(true)}>Editar</Button>}>
@@ -92,7 +94,12 @@ export default function ProductDetail({ params }: { params: Record<string, strin
           <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-text-2">Duração (1 porção/dia)</p><p className="font-semibold">{m.packageDays != null ? `${fmt(m.packageDays)} dias` : '—'}</p></div>
           <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-text-2">Custo mensal (1 porção/dia)</p><p className="font-semibold">{m.monthlyCost != null ? `R$ ${fmt(m.monthlyCost, 2)}` : '—'}</p></div>
         </div>
-        {p.ingredientId === 'creatine' && p.label && <p className="mt-2 text-xs text-text-2">Com seu plano de 3 g/dia, {p.packageSize} g duram ~{fmt((p.packageSize ?? 0) / 3)} dias (R$ {fmt(((p.priceBRL ?? 0) / (p.packageSize ?? 1)) * 90, 2)}/mês). A porção de 5 g do rótulo é a sugestão do fabricante; 3–5 g/dia está dentro da faixa estudada.</p>}
+        {p.ingredientId === 'creatine' && p.label && creatineDaily > 0 && p.packageSize && (
+          <p className="mt-2 text-xs text-text-2">
+            Com seu plano de {fmt(creatineDaily, 1)} g/dia, {p.packageSize} g duram ~{fmt(p.packageSize / creatineDaily)} dias{p.priceBRL ? ` (R$ ${fmt((p.priceBRL / p.packageSize) * creatineDaily * 30, 2)}/mês)` : ''}.{' '}
+            {p.label.servingSize === creatineDaily ? `A porção do rótulo (${fmt(p.label.servingSize, 1)} g) coincide com seu plano.` : `A porção do rótulo (${fmt(p.label.servingSize, 1)} g) é a sugestão do fabricante; seu plano aprovado continua valendo.`} 3–5 g/dia é a faixa estudada.
+          </p>
+        )}
       </Card>
 
       <Card>

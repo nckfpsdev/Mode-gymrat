@@ -14,7 +14,10 @@ Lista honesta do que **não** está completo ou não foi verificado nesta versã
 - **Niacina:** TACO informa niacina pré-formada, não equivalentes de niacina (NE) — o total real tende a ser maior.
 - **Sal de preparo** não é contabilizado pela TACO.
 - **Código de barras:** procura somente nos alimentos cadastrados pelo usuário; nenhuma base externa (ex.: Open Food Facts) foi integrada.
-- **Catálogo de suplementos:** 4 produtos verificados nas páginas dos fabricantes em 01/12/2026 (Growth: creatina 250 g, Creapure 250 g, whey concentrado 1 kg sabor Natural; Max Titanium: creatina 300 g — com rótulo **incompleto** porque a tabela não estava na página). Preços mudam; a data de verificação é sempre exibida. Marcas citadas na especificação (DUX, Integralmédica, Vitafor, Essential Nutrition, Nutrify, Optimum Nutrition) **não** foram adicionadas por falta de verificação nesta sessão — o usuário pode cadastrá-las com o formulário de produto.
+- **Catálogo de suplementos:** 10 produtos, um ou mais de cada marca citada na especificação, verificados nas páginas oficiais dos fabricantes em 01/12/2026:
+  - Rótulo completo (7): Growth (creatina 250 g, Creapure 250 g, whey concentrado 1 kg sabor Natural), DUX (creatina 300 g), Integralmédica (creatina 100% pura 300 g), Nutrify (100% Creatine 300 g, porção de 3 g), Essential Nutrition (Crealift 300 g, Creapure, porção de 3 g).
+  - Rótulo **incompleto** (3): Max Titanium (creatina 300 g) e Vitafor (CREATINE 300 g) — a tabela nutricional não está no texto da página, provavelmente apenas em imagem; Optimum Nutrition (Gold Standard 100% Whey 909 g) — a página brasileira informa 24 g de proteína por porção, mas não o tamanho da porção nem a tabela, e o preço aparece como “$450.00” com moeda declarada USD, por isso **nenhum preço foi registrado**.
+  - Preços mudam (vários estavam em promoção de Black Friday); a data de verificação é sempre exibida. Para outros produtos, use o formulário de cadastro.
 - **Fotos de produtos** não são incluídas (direitos autorais); o usuário pode fotografar a própria embalagem.
 - **ANVISA:** nenhum número de regularização foi verificado; o app orienta a consulta em consultas.anvisa.gov.br.
 - **Referências institucionais** (NIH ODS, AIS, ANVISA, TACO, TBCA, USDA, Android) não foram reverificadas nesta versão; artigos do PubMed tiveram metadados verificados.

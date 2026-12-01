@@ -33,7 +33,7 @@ Sistema operacional pessoal de ciência esportiva para **hipertrofia, nutrição
 ```bash
 npm ci
 npm run dev        # web
-npm test           # 99 testes
+npm test           # 105 testes
 npm run android:apk  # APK de depuração (requer JDK 21 + Android SDK)
 ```
 
@@ -56,5 +56,5 @@ Evidência antes de suposições · comida antes de suplementos · recuperação
 
 - **TACO** 4ª ed. revisada e ampliada (NEPA/UNICAMP, 2011), via transcrição MIT de [raulfdm/taco-api](https://github.com/raulfdm/taco-api), convertida preservando traços, “não aplicável” e “não analisado”.
 - **DRI** NASEM (homens 19–30 anos).
-- Catálogo de suplementos verificado nas páginas oficiais dos fabricantes em 01/12/2026.
+- Catálogo de 10 suplementos (8 marcas: Growth, DUX, Integralmédica, Max Titanium, Vitafor, Essential Nutrition, Nutrify, Optimum Nutrition) verificado nas páginas oficiais dos fabricantes em 01/12/2026; rótulos que não estavam nas páginas ficam marcados como incompletos.
 - Referências PubMed com metadados conferidos via NCBI E-utilities.

@@ -149,10 +149,10 @@ export default function Supplements() {
             <Button icon={GitCompare} onClick={() => navigate('/suplementos/comparar')}>Comparar produtos</Button>
             <Button icon={Plus} onClick={() => setNewProduct(true)}>Cadastrar produto</Button>
           </div>
-          <Note>Catálogo inicial verificado nas páginas oficiais dos fabricantes em 01/12/2026. A presença de uma marca não indica superioridade ou endosso. Fotos de produtos não são incluídas por direitos autorais — você pode fotografar sua embalagem.</Note>
+          <Note>Catálogo verificado nas páginas oficiais dos fabricantes em 01/12/2026 (8 marcas). Rótulos que não estavam disponíveis nas páginas aparecem como “Rótulo incompleto” — complete-os a partir da embalagem. A presença de uma marca não indica superioridade ou endosso. Fotos de produtos não são incluídas por direitos autorais — você pode fotografar sua embalagem.</Note>
           <Card className="!p-2">
             <ul className="divide-y divide-line">
-              {c.s.supplementProducts.map((p) => {
+              {[...c.s.supplementProducts].sort((a, b) => a.category.localeCompare(b.category, 'pt-BR') || a.manufacturer.localeCompare(b.manufacturer, 'pt-BR')).map((p) => {
                 const m = productMetrics(p);
                 return (
                   <li key={p.id}>

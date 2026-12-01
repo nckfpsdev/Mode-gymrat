@@ -305,7 +305,7 @@ function AppearanceSection() {
       <Field label="Tema"><Segmented label="Tema" value={c.prefs.theme} onChange={(v) => actions.updatePrefs({ theme: v })} options={[{ value: 'dark', label: 'Escuro' }, { value: 'light', label: 'Claro' }, { value: 'system', label: 'Sistema' }]} /></Field>
       <Field label="Movimento reduzido"><Segmented label="Movimento" value={c.prefs.reducedMotion} onChange={(v) => actions.updatePrefs({ reducedMotion: v })} options={[{ value: 'system', label: 'Sistema' }, { value: 'on', label: 'Reduzir' }, { value: 'off', label: 'Normal' }]} /></Field>
       <Toggle checked={c.prefs.haptics} onChange={(v) => actions.updatePrefs({ haptics: v })} label="Vibração (feedback tátil)" description="Somente no app Android." />
-      <p className="text-xs text-text-3">Hypertrophy OS 3.0 · esquema de dados v2</p>
+      <p className="text-xs text-text-3">Hypertrophy OS 3.0 · esquema de dados v3</p>
     </Card>
   );
 }

@@ -7,7 +7,7 @@ Executado em 2026-12-01 no ambiente de build (Linux, Node 22, JDK 21, Android SD
 | Camada | Comando | Resultado |
 |---|---|---|
 | TypeScript estrito | `npm run typecheck` | ✅ sem erros |
-| Unitários + integração | `npm test` | ✅ **99/99** em 9 arquivos |
+| Unitários + integração | `npm test` | ✅ **105/105** em 9 arquivos |
 | E2E (build de produção, Chromium 390×844, fuso America/Fortaleza) | `npm run test:e2e` | ✅ **13/13** verificações |
 | Varredura de rotas (32 telas) | Playwright | ✅ todas renderizam; 0 erros de console; 0 rolagem horizontal a 390 px |
 | Acessibilidade automatizada (nomes acessíveis de botões, switches, rádios, campos, imagens) | Playwright | ✅ 0 pendências após correção de 23 campos sem rótulo e 3 switches sem nome |
@@ -28,7 +28,7 @@ Executado em 2026-12-01 no ambiente de build (Linux, Node 22, JDK 21, Android SD
 | `supplements.test.ts` | 15 | **creatina 3 g aprovados**; referência **3,195 g**; peso não muda a dose; 300 g = 100 dias, 90 g/mês, custo mensal; custo por g de creatina real; IDs sem duplicata; estoque e adesão; proteína 100 vs 125 g → **faltam ~25 g** com alimentos primeiro; meta atingida → desnecessário; dados insuficientes; condição renal → avaliação profissional; estimulantes baixa prioridade; suplementos de sono nunca recomendados; ferro/vit. D → avaliação; magnésio suplementar > UL → alerta |
 | `storage.test.ts` | 4 | linha de base 63,90 kg única (**nunca 56 kg**); rejeição de registros inválidos; persistência e recarga via IndexedDB sem re-seed; backup validado antes de substituir |
 | `time.test.ts` | 4 | dia local × UTC; relógio ↔ instante em Fortaleza; fuso com horário de verão; aritmética de calendário |
-| `integration.test.ts` | 13 | migração v2 do catálogo; métricas reais do catálogo (R$/g de creatina, 80% proteína) e ausência de métricas sem rótulo; silêncio noturno atravessando meia-noite e lembretes desativados; instalação nova sem dados fabricados; mensagem de proteína com valores reais; ajuste manual do checklist prevalece; relatório semanal lista dados faltantes; integridade de referências e substituições |
+| `integration.test.ts` | 19 | migrações v2/v3 do catálogo (v3 preserva produto editado pelo usuário); todas as 8 marcas da especificação presentes; creatina por porção = peso da porção nos rótulos de creatina pura; custo por g de creatina nos produtos de 3 g; campos não verificados permanecem vazios (Vitafor, Optimum Nutrition); métricas reais do catálogo (R$/g de creatina, 80% proteína) e ausência de métricas sem rótulo; silêncio noturno atravessando meia-noite e lembretes desativados; instalação nova sem dados fabricados; mensagem de proteína com valores reais; ajuste manual do checklist prevalece; relatório semanal lista dados faltantes; integridade de referências e substituições |
 
 ## E2E (`scripts/e2e-smoke.cjs`)
 

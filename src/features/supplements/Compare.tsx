@@ -4,15 +4,28 @@ import { useCtx } from '@/state/actions';
 import { productMetrics, recommend, REC_STATE_LABEL } from '@/domain/supplements';
 import { currentWeight } from '@/domain/insights';
 import { INGREDIENT_INDEX } from '@/data/ingredients';
-import { Card, Empty, Note, Page, Pill, fmt } from '@/ui/kit';
+import { Card, Empty, Note, Page, Pill, fmt, toast } from '@/ui/kit';
 
 export default function Compare() {
   const c = useCtx();
   const groups = [...new Set(c.s.supplementProducts.map((p) => p.ingredientId))];
   const [ing, setIng] = useState(groups[0] ?? 'creatine');
   const [sel, setSel] = useState<string[]>([]);
-  const products = c.s.supplementProducts.filter((p) => p.ingredientId === ing);
-  const chosen = (sel.length ? products.filter((p) => sel.includes(p.id)) : products).slice(0, 4);
+  const products = c.s.supplementProducts.filter((p) => p.ingredientId === ing).sort((a, b) => a.manufacturer.localeCompare(b.manufacturer, 'pt-BR'));
+  const MAX = 4;
+  const chosenIds = sel.length ? sel : products.slice(0, 3).map((p) => p.id);
+  const chosen = products.filter((p) => chosenIds.includes(p.id));
+  const toggle = (id: string) => {
+    if (chosenIds.includes(id)) {
+      if (chosenIds.length > 1) setSel(chosenIds.filter((x) => x !== id));
+      return;
+    }
+    if (chosenIds.length >= MAX) {
+      toast(`Compare até ${MAX} produtos por vez — desmarque um primeiro.`, 'info');
+      return;
+    }
+    setSel([...chosenIds, id]);
+  };
   const recs = recommend({ profile: c.profile, plan: c.plan, foodLogs: c.s.foodLogs, intakes: c.s.supplementIntakes, plans: c.s.supplementPlans, products: c.s.supplementProducts, today: c.today, weightKg: currentWeight(c).kg });
   const rec = recs.find((r) => r.ingredient.id === ing);
   const line = (p: (typeof products)[number], key: string) => {
@@ -49,7 +62,8 @@ export default function Compare() {
       <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4">{groups.map((g) => <Pill key={g} active={g === ing} onClick={() => { setIng(g); setSel([]); }}>{INGREDIENT_INDEX[g]?.name ?? g}</Pill>)}</div>
       {products.length < 2 ? <Card><Empty icon={GitCompare} title="Cadastre pelo menos dois produtos deste ingrediente" /></Card> : (
         <>
-          <div className="flex flex-wrap gap-2">{products.map((p) => <Pill key={p.id} active={sel.length === 0 || sel.includes(p.id)} onClick={() => setSel((s) => (s.includes(p.id) ? s.filter((x) => x !== p.id) : [...s, p.id]))}>{p.name}</Pill>)}</div>
+          <p className="text-xs text-text-2">Comparando {chosen.length} de {products.length} · toque para escolher (máx. {MAX})</p>
+          <div className="flex flex-wrap gap-2">{products.map((p) => <Pill key={p.id} active={chosenIds.includes(p.id)} onClick={() => toggle(p.id)}>{p.manufacturer} · {p.name}</Pill>)}</div>
           <Card className="!p-0 overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
               <thead><tr className="border-b border-line bg-surface-2"><th className="sticky left-0 bg-surface-2 px-3 py-2 text-left text-xs font-medium text-text-2">Critério</th>{chosen.map((p) => <th key={p.id} className="px-3 py-2 text-left font-semibold">{p.name}</th>)}</tr></thead>
