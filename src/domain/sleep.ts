@@ -248,3 +248,51 @@ export function analyzeNonRestorative(
     enoughData: enough,
   };
 }
+
+// ───────────────────────────── Associations ─────────────────────────────
+
+export interface SleepAssociation {
+  key: string;
+  label: string;
+  withN: number;
+  withoutN: number;
+  qualityWith: number | null;
+  qualityWithout: number | null;
+  sleepWithMin: number;
+  sleepWithoutMin: number;
+}
+
+/**
+ * Compares nights WITH vs WITHOUT a behaviour. Requires ≥ 3 nights in each group.
+ * Descriptive association only — never causal.
+ */
+export function sleepAssociations(logs: SleepLog[], caffeine: CaffeineLog[], sessions: WorkoutSession[], goals: SleepGoals, tz: string): SleepAssociation[] {
+  const nights = logs.filter((l) => l.kind === 'main');
+  const m = new Map(nights.map((n) => [n.id, sleepMetrics(n, tz)]));
+  const factors: { key: string; label: string; test: (n: SleepLog) => boolean }[] = [
+    { key: 'late_caffeine', label: 'Cafeína após o horário limite (dia anterior)', test: (n) => analyzeCaffeineDay(addDays(n.date, -1), caffeine, goals, tz).afterCutoff.length > 0 },
+    { key: 'evening_training', label: 'Treino nas 3 h antes de deitar', test: (n) => n.eveningTraining || sessions.some((s) => s.finishedAt && minutesBetween(s.finishedAt, n.triedSleepAt) >= 0 && minutesBetween(s.finishedAt, n.triedSleepAt) < 180) },
+    { key: 'stress', label: 'Estresse alto (4–5)', test: (n) => (n.stress ?? 0) >= 4 },
+    { key: 'screens', label: 'Telas até tarde', test: (n) => n.screensLate },
+    { key: 'alcohol', label: 'Álcool', test: (n) => n.alcohol },
+    { key: 'late_bed', label: `Deitar > 1 h após ${goals.bedtime}`, test: (n) => { let d = hm(m.get(n.id)!.bedtimeClock) - hm(goals.bedtime); if (d < -720) d += 1440; return d > 60; } },
+  ];
+  const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+  const out: SleepAssociation[] = [];
+  for (const f of factors) {
+    const yes = nights.filter(f.test);
+    const no = nights.filter((n) => !f.test(n));
+    if (yes.length < 3 || no.length < 3) continue;
+    out.push({
+      key: f.key,
+      label: f.label,
+      withN: yes.length,
+      withoutN: no.length,
+      qualityWith: avg(yes.map((n) => n.quality).filter((q): q is number => q != null)),
+      qualityWithout: avg(no.map((n) => n.quality).filter((q): q is number => q != null)),
+      sleepWithMin: avg(yes.map((n) => m.get(n.id)!.asleepMin))!,
+      sleepWithoutMin: avg(no.map((n) => m.get(n.id)!.asleepMin))!,
+    });
+  }
+  return out;
+}
