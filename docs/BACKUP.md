@@ -24,6 +24,7 @@ Configurações → Dados → **Restaurar backup**.
 1. O arquivo inteiro é validado contra os schemas (`src/domain/schemas.ts`) **antes** de qualquer alteração.
 2. Se houver qualquer registro inválido, nada é alterado e os primeiros erros são exibidos.
 3. Se válido, após confirmação, **todos** os dados atuais do aparelho são substituídos.
+4. Backups de versões anteriores recebem as migrações pendentes após a restauração (ex.: um backup v2 ganha os produtos do catálogo v3). Backups de uma versão mais nova do app são recusados.
 
 Para trocar de celular: exporte no antigo → copie o JSON → instale o APK no novo → restaure.
 

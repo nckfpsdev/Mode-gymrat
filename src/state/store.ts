@@ -84,9 +84,9 @@ export class Store {
   }
 
   /** Validate an entire backup before touching existing data. */
-  validateBackup(json: unknown): { ok: true; data: Snapshot } | { ok: false; errors: string[] } {
+  validateBackup(json: unknown): { ok: true; data: Snapshot; schemaVersion: number } | { ok: false; errors: string[] } {
     const errors: string[] = [];
-    const obj = json as { app?: string; data?: Record<string, unknown[]> };
+    const obj = json as { app?: string; schemaVersion?: number; data?: Record<string, unknown[]> };
     if (!obj || obj.app !== 'hypertrophy-os' || typeof obj.data !== 'object') return { ok: false, errors: ['Arquivo não é um backup do Hypertrophy OS.'] };
     const data = emptySnapshot();
     for (const c of COLLECTION_NAMES) {
@@ -103,15 +103,17 @@ export class Store {
       });
       (data as Record<string, unknown[]>)[c] = ok;
     }
-    return errors.length ? { ok: false, errors: errors.slice(0, 20) } : { ok: true, data };
+    const schemaVersion = Number(obj.schemaVersion ?? 1);
+    if (schemaVersion > SCHEMA_VERSION) errors.unshift(`Backup criado por uma versão mais nova do app (esquema v${schemaVersion}). Atualize o app antes de restaurar.`);
+    return errors.length ? { ok: false, errors: errors.slice(0, 20) } : { ok: true, data, schemaVersion };
   }
 
-  async replaceAll(data: Snapshot) {
+  /** Replace everything with a validated backup, then run migrations newer than the backup. */
+  async replaceAll(data: Snapshot, backupSchemaVersion = SCHEMA_VERSION) {
     await this.adapter.clearAll();
     for (const c of COLLECTION_NAMES) await this.adapter.putMany(c, (data[c] as unknown as StoredRecord[]) ?? []);
-    await this.adapter.setMeta('schemaVersion', String(SCHEMA_VERSION));
-    this.snap = data;
-    this.emit();
+    await this.adapter.setMeta('schemaVersion', String(backupSchemaVersion));
+    await this.init(this.adapter);
   }
 
   async wipe() {

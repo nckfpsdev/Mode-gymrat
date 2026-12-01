@@ -33,7 +33,7 @@ Sistema operacional pessoal de ciência esportiva para **hipertrofia, nutrição
 ```bash
 npm ci
 npm run dev        # web
-npm test           # 105 testes
+npm test           # 107 testes
 npm run android:apk  # APK de depuração (requer JDK 21 + Android SDK)
 ```
 

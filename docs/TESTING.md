@@ -7,7 +7,7 @@ Executado em 2026-12-01 no ambiente de build (Linux, Node 22, JDK 21, Android SD
 | Camada | Comando | Resultado |
 |---|---|---|
 | TypeScript estrito | `npm run typecheck` | ✅ sem erros |
-| Unitários + integração | `npm test` | ✅ **105/105** em 9 arquivos |
+| Unitários + integração | `npm test` | ✅ **107/107** em 9 arquivos |
 | E2E (build de produção, Chromium 390×844, fuso America/Fortaleza) | `npm run test:e2e` | ✅ **13/13** verificações |
 | Varredura de rotas (32 telas) | Playwright | ✅ todas renderizam; 0 erros de console; 0 rolagem horizontal a 390 px |
 | Acessibilidade automatizada (nomes acessíveis de botões, switches, rádios, campos, imagens) | Playwright | ✅ 0 pendências após correção de 23 campos sem rótulo e 3 switches sem nome |
@@ -26,7 +26,7 @@ Executado em 2026-12-01 no ambiente de build (Linux, Node 22, JDK 21, Android SD
 | `training.test.ts` | 20 | volume direto do programa dentro das 11 metas; indireto distinto; exercício multi-músculo conta uma vez por grupo; modo adaptação reduz volume e eleva RIR; biblioteca completa; Epley com RIR; aquecimento e sessões abandonadas ignorados; progressão por RIR; **progressão bloqueada com recuperação reduzida**; recordes |
 | `recovery_sleep.test.ts` | 14 | pesos somam 100%; dados insuficientes sem check-in/sono; índice com renormalização (cobertura 85%); **dor incomum sempre alerta**; mapa sem sessões = dados insuficientes; **sono atravessando a meia-noite**; latência e despertares; tempo na cama ≠ sono; cochilos fora do resumo; formulário mapeia horários da véspera; meia-vida da cafeína; cafeína após o limite; análise exige ≥ 5 noites; pausas respiratórias → orientação profissional |
 | `supplements.test.ts` | 15 | **creatina 3 g aprovados**; referência **3,195 g**; peso não muda a dose; 300 g = 100 dias, 90 g/mês, custo mensal; custo por g de creatina real; IDs sem duplicata; estoque e adesão; proteína 100 vs 125 g → **faltam ~25 g** com alimentos primeiro; meta atingida → desnecessário; dados insuficientes; condição renal → avaliação profissional; estimulantes baixa prioridade; suplementos de sono nunca recomendados; ferro/vit. D → avaliação; magnésio suplementar > UL → alerta |
-| `storage.test.ts` | 4 | linha de base 63,90 kg única (**nunca 56 kg**); rejeição de registros inválidos; persistência e recarga via IndexedDB sem re-seed; backup validado antes de substituir |
+| `storage.test.ts` | 6 | linha de base 63,90 kg única (**nunca 56 kg**); rejeição de registros inválidos; persistência e recarga via IndexedDB sem re-seed; backup validado antes de substituir; restaurar backup v2 aplica a migração v3; backup de versão mais nova é recusado |
 | `time.test.ts` | 4 | dia local × UTC; relógio ↔ instante em Fortaleza; fuso com horário de verão; aritmética de calendário |
 | `integration.test.ts` | 19 | migrações v2/v3 do catálogo (v3 preserva produto editado pelo usuário); todas as 8 marcas da especificação presentes; creatina por porção = peso da porção nos rótulos de creatina pura; custo por g de creatina nos produtos de 3 g; campos não verificados permanecem vazios (Vitafor, Optimum Nutrition); métricas reais do catálogo (R$/g de creatina, 80% proteína) e ausência de métricas sem rótulo; silêncio noturno atravessando meia-noite e lembretes desativados; instalação nova sem dados fabricados; mensagem de proteína com valores reais; ajuste manual do checklist prevalece; relatório semanal lista dados faltantes; integridade de referências e substituições |
 

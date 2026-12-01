@@ -40,3 +40,26 @@ describe('store', () => {
     expect(s.validateBackup(backup).ok).toBe(false);
   });
 });
+
+describe('restore and migrations', () => {
+  it('restoring an older (v2) backup runs pending migrations afterwards', async () => {
+    const s = new Store();
+    await s.init(new MemoryAdapter());
+    const backup = JSON.parse(JSON.stringify(s.exportAll()));
+    backup.schemaVersion = 2;
+    backup.data.supplementProducts = backup.data.supplementProducts.filter((p: { id: string }) => !p.id.startsWith('cat_dux'));
+    const v = s.validateBackup(backup);
+    expect(v.ok).toBe(true);
+    if (!v.ok) return;
+    await s.replaceAll(v.data, v.schemaVersion);
+    expect(s.snapshot.supplementProducts.some((p) => p.id === 'cat_dux_creatina_300')).toBe(true);
+    expect(await s.adapter.getMeta('schemaVersion')).toBe('3');
+  });
+  it('rejects backups from a newer app version', async () => {
+    const s = new Store();
+    await s.init(new MemoryAdapter());
+    const backup = JSON.parse(JSON.stringify(s.exportAll()));
+    backup.schemaVersion = 99;
+    expect(s.validateBackup(backup).ok).toBe(false);
+  });
+});

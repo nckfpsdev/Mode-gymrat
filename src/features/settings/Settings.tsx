@@ -265,7 +265,7 @@ function DataSection() {
                 const v = store.validateBackup(json);
                 if (!v.ok) { toast(`Backup inválido: ${v.errors.slice(0, 2).join('; ')}`, 'crit'); return; }
                 if (!confirm('Restaurar este backup substituirá TODOS os dados atuais deste aparelho. Continuar?')) return;
-                await store.replaceAll(v.data);
+                await store.replaceAll(v.data, v.schemaVersion);
                 toast('Backup restaurado');
               } catch (err) {
                 toast(`Não foi possível ler o arquivo: ${String(err)}`, 'crit');
