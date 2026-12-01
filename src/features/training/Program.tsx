@@ -62,8 +62,8 @@ export default function Program() {
             <div key={g}>
               <p className="mb-1 text-xs text-text-2">{info.label}</p>
               <div className="flex gap-2">
-                <NumberInput value={targets[g].min} onChange={(v) => typeof v === 'number' && actions.updatePrefs({ volumeTargets: { ...targets, [g]: { ...targets[g], min: v } } })} />
-                <NumberInput value={targets[g].max} onChange={(v) => typeof v === 'number' && actions.updatePrefs({ volumeTargets: { ...targets, [g]: { ...targets[g], max: v } } })} />
+                <NumberInput aria-label={`${info.label}: mínimo de séries`} value={targets[g].min} onChange={(v) => typeof v === 'number' && actions.updatePrefs({ volumeTargets: { ...targets, [g]: { ...targets[g], min: v } } })} />
+                <NumberInput aria-label={`${info.label}: máximo de séries`} value={targets[g].max} onChange={(v) => typeof v === 'number' && actions.updatePrefs({ volumeTargets: { ...targets, [g]: { ...targets[g], max: v } } })} />
               </div>
             </div>
           ))}

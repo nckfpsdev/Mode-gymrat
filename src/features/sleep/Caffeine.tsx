@@ -47,7 +47,7 @@ export default function Caffeine() {
         <div className="mt-3 flex flex-wrap gap-2">{PRESETS.map((p) => <Pill key={p.label} active={false} onClick={() => add(p.mg, p.label)}>{p.label} · ~{p.mg} mg</Pill>)}</div>
         <div className="mt-3 grid grid-cols-[1fr_120px_auto] gap-2">
           <TextInput placeholder="Fonte (ex.: rótulo do produto)" value={src} onChange={(e) => setSrc(e.target.value)} />
-          <NumberInput value={mg} onChange={setMg} unit="mg" />
+          <NumberInput aria-label="Cafeína (mg)" value={mg} onChange={setMg} unit="mg" />
           <Button disabled={!mg} onClick={() => { add(mg as number, src || 'Outro', true); setMg(''); setSrc(''); }}>Adicionar</Button>
         </div>
         <p className="mt-2 text-xs text-text-3">Valores das opções rápidas são estimativas típicas e variam muito. Para valor exato, use o rótulo (entrada manual é marcada como verificada). Suplementos com cafeína registrados no Supplement Lab entram aqui automaticamente.</p>
