@@ -50,8 +50,8 @@ function ProfileSection() {
         <div className="grid grid-cols-2 gap-3">
           <Field label="Idade"><NumberInput value={d.age} onChange={num('age')} unit="anos" /></Field>
           <Field label="Altura"><NumberInput value={d.heightCm} onChange={num('heightCm')} unit="cm" /></Field>
-          <Field label="Sexo biológico" hint="Usado na equação de Mifflin-St Jeor"><Select label="Sexo" value={d.sex} onChange={set('sex')} options={[{ value: 'male', label: 'Masculino' }, { value: 'female', label: 'Feminino' }]} /></Field>
-          <Field label="Peso inicial (linha de base)" hint="O peso atual vem das pesagens"><NumberInput value={d.baselineWeightKg} onChange={(v) => typeof v === 'number' && set('baselineWeightKg')(v)} unit="kg" /></Field>
+          <Field label="Sexo biológico"><Select label="Sexo" value={d.sex} onChange={set('sex')} options={[{ value: 'male', label: 'Masculino' }, { value: 'female', label: 'Feminino' }]} /></Field>
+          <Field label="Peso inicial (linha de base)"><NumberInput value={d.baselineWeightKg} onChange={(v) => typeof v === 'number' && set('baselineWeightKg')(v)} unit="kg" /></Field>
           <Field label="Fuso horário"><TextInput value={d.timezone} onChange={(e) => set('timezone')(e.target.value)} /></Field>
           <Field label="Moeda"><TextInput value={d.currency} onChange={(e) => set('currency')(e.target.value)} /></Field>
         </div>
@@ -68,12 +68,11 @@ function ProfileSection() {
         </div>
       </Card>
       <Card className="space-y-3">
-        <CardTitle icon={Lock} hint="Opcional · armazenado apenas neste dispositivo">Saúde e restrições</CardTitle>
+        <CardTitle icon={Lock}>Saúde e restrições</CardTitle>
         <Field label="Alergias e intolerâncias"><TextInput value={d.allergies} onChange={(e) => set('allergies')(e.target.value)} placeholder="Ex.: lactose" /></Field>
         <Field label="Condições médicas relevantes"><TextInput value={d.conditions} onChange={(e) => set('conditions')(e.target.value)} placeholder="Ex.: doença renal, hipertensão" /></Field>
         <Field label="Medicamentos em uso"><TextInput value={d.medications} onChange={(e) => set('medications')(e.target.value)} /></Field>
         <Field label="Restrições profissionais"><TextInput value={d.professionalRestrictions} onChange={(e) => set('professionalRestrictions')(e.target.value)} placeholder="Ex.: orientação do nutricionista" /></Field>
-        <Note>Essas informações influenciam alertas do Supplement Lab (ex.: condição renal → creatina requer avaliação). O app NÃO possui base validada de interações medicamentosas.</Note>
       </Card>
       <Button variant="primary" full onClick={async () => { await actions.updateProfile(d); toast('Perfil salvo'); }}>Salvar perfil</Button>
     </>
@@ -154,7 +153,6 @@ function RemindersSection() {
     <>
       <Card>
         <CardTitle icon={Bell} action={<Badge tone={perm === 'granted' ? 'good' : 'warn'}>{perm === 'granted' ? 'Permitido' : perm === 'unsupported' ? 'Indisponível no navegador' : perm === 'denied' ? 'Negado' : 'Não solicitado'}</Badge>}>Notificações</CardTitle>
-        {!isNative && <Note>Lembretes funcionam no app Android. Na versão web eles ficam salvos, mas não disparam.</Note>}
         {isNative && perm !== 'granted' && <Button variant="primary" onClick={async () => setPerm(String(await requestNotificationPermission()))}>Permitir notificações</Button>}
         {isNative && perm === 'granted' && <Button size="sm" onClick={async () => { await sendTestNotification(); toast('Teste agendado para 3 s'); }}>Enviar teste</Button>}
         <p className="mt-2 text-xs text-text-3">Nada é agendado entre {c.prefs.quietStart} e {c.prefs.quietEnd} (silêncio). Notificações têm “Adiar 15 min”.</p>
@@ -304,8 +302,9 @@ function AppearanceSection() {
       <CardTitle icon={Palette}>Aparência e interação</CardTitle>
       <Field label="Tema"><Segmented label="Tema" value={c.prefs.theme} onChange={(v) => actions.updatePrefs({ theme: v })} options={[{ value: 'dark', label: 'Escuro' }, { value: 'light', label: 'Claro' }, { value: 'system', label: 'Sistema' }]} /></Field>
       <Field label="Movimento reduzido"><Segmented label="Movimento" value={c.prefs.reducedMotion} onChange={(v) => actions.updatePrefs({ reducedMotion: v })} options={[{ value: 'system', label: 'Sistema' }, { value: 'on', label: 'Reduzir' }, { value: 'off', label: 'Normal' }]} /></Field>
-      <Toggle checked={c.prefs.haptics} onChange={(v) => actions.updatePrefs({ haptics: v })} label="Vibração (feedback tátil)" description="Somente no app Android." />
-      <p className="text-xs text-text-3">Hypertrophy OS 3.0 · esquema de dados v3</p>
+      <Toggle checked={c.prefs.haptics} onChange={(v) => actions.updatePrefs({ haptics: v })} label="Vibração" />
+      <Toggle checked={c.prefs.recoveryScoreEnabled} onChange={(v) => actions.updatePrefs({ recoveryScoreEnabled: v })} label="Índice de recuperação (0–100)" />
+      <p className="text-xs text-text-3">Hypertrophy OS 3.0 · esquema de dados v4</p>
     </Card>
   );
 }

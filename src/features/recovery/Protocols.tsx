@@ -1,11 +1,10 @@
 import { PROTOCOLS } from '@/data/protocols';
 import { REFERENCE_INDEX } from '@/data/references';
-import { Badge, Card, Disclosure, Note, Page } from '@/ui/kit';
+import { Badge, Card, Disclosure, Page } from '@/ui/kit';
 
 export default function Protocols() {
   return (
-    <Page title="Estratégias de recuperação" subtitle="Educativo, com nível de evidência" back="/recuperacao">
-      <Note>Aliviar a dor muscular é diferente de acelerar o reparo muscular. Técnicas marcadas como “alívio de sintomas” podem melhorar como você se sente, sem evidência de que acelerem a adaptação.</Note>
+    <Page title="Estratégias de recuperação" back="/recuperacao">
       {PROTOCOLS.map((p) => (
         <Card key={p.id}>
           <div className="flex flex-wrap items-center gap-2">

@@ -3,7 +3,7 @@ import { CheckCircle2, CircleDashed, HelpCircle, Stethoscope, XCircle } from 'lu
 import { useCtx } from '@/state/actions';
 import { analyzeNonRestorative } from '@/domain/sleep';
 import { navigate } from '@/app/router';
-import { Button, Card, CardTitle, Note, Page } from '@/ui/kit';
+import { Button, Card, CardTitle, Page } from '@/ui/kit';
 
 const TIPS: Record<string, string> = {
   opportunity: `Antecipe o horário de deitar em 15–30 min por semana até a oportunidade de sono cobrir a meta.`,
@@ -22,7 +22,7 @@ export default function NonRestorative() {
   const c = useCtx();
   const r = useMemo(() => analyzeNonRestorative(c.s.sleep, c.s.checkins, c.s.caffeine, c.s.sessions, c.prefs.sleep, c.tz, c.today), [c]);
   return (
-    <Page title="Por que não estou acordando descansado?" subtitle="Fatores possíveis nos últimos 14 dias — sem diagnóstico" back="/sono">
+    <Page title="Por que não estou acordando descansado?" back="/sono">
       {r.professionalAdvice && (
         <Card tone="crit">
           <CardTitle icon={Stethoscope} color="var(--crit)">Sinais que merecem avaliação profissional</CardTitle>
@@ -32,7 +32,6 @@ export default function NonRestorative() {
       )}
       <Card>
         <CardTitle icon={HelpCircle} color="var(--sleep)" hint={`${r.nights} noites analisadas · ${r.nonRestorativeNights} com sono não reparador relatado`}>Possíveis fatores contribuintes</CardTitle>
-        {!r.enoughData && <Note>Registre pelo menos 5 noites (e os check-ins matinais) para que os fatores possam ser avaliados.</Note>}
         <ul className="mt-2 divide-y divide-line">
           {r.factors.map((f) => (
             <li key={f.key} className="flex gap-3 py-3">
@@ -46,7 +45,6 @@ export default function NonRestorative() {
           ))}
         </ul>
       </Card>
-      <Note>Esta análise identifica padrões comportamentais e ambientais possivelmente associados ao sono pouco reparador. Não diagnostica insônia, apneia do sono ou qualquer distúrbio. Se o sono continuar não reparador apesar de oportunidade de sono adequada e hábitos ajustados, procure avaliação.</Note>
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => navigate('/sono/registro')}>Registrar noite</Button>
         <Button onClick={() => navigate('/recuperacao/checkin')}>Check-in</Button>

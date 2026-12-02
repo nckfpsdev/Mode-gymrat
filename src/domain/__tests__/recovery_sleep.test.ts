@@ -75,7 +75,7 @@ describe('caffeine', () => {
     const logs = [{ id: 'c', date: '2026-12-01', at: '2026-12-01T19:00:00.000Z', source: 'Café', mg: 100, verified: false }]; // 16:00 local
     const a = analyzeCaffeineDay('2026-12-01', logs, prefs.sleep, TZ);
     expect(a.afterCutoff).toHaveLength(1);
-    expect(a.atBedtimeMg).toBeGreaterThan(40);
+    expect(a.atBedtimeMg).toBeCloseTo(100 * 0.5 ** (7.5 / 5), 1); // 16:00 → 23:30 bedtime, 5 h half-life
     expect(a.warning).toBeTruthy();
   });
 });

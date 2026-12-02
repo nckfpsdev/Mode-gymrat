@@ -3,7 +3,7 @@ import { useCtx } from '@/state/actions';
 import { performedVolume, lastTrainedByMuscle, exerciseHistory, exerciseById, DEFAULT_VOLUME_TARGETS } from '@/domain/training';
 import { addDays, fmtDay, hoursSince } from '@/domain/time';
 import { navigate } from '@/app/router';
-import { Button, Card, CardTitle, Note, Page, Stat, fmt } from '@/ui/kit';
+import { Button, Card, CardTitle, Page, Stat, fmt } from '@/ui/kit';
 import { TimeChart, ChartEmpty } from '@/ui/charts';
 
 const ARM_EXERCISES = {
@@ -23,7 +23,7 @@ export default function Arms() {
   const groups = [['biceps', 'biceps', 'Bíceps e braquial'], ['triceps', 'triceps', 'Tríceps'], ['forearms', 'forearms', 'Antebraços']] as const;
 
   return (
-    <Page title="Especialização de braços" subtitle="Bíceps, tríceps, braquial, braquiorradial, flexores e extensores do punho" back="/treino">
+    <Page title="Especialização de braços" back="/treino">
       <div className="grid gap-4 md:grid-cols-3">
         {groups.map(([g, m, label]) => {
           const l = last[m];
@@ -42,7 +42,7 @@ export default function Arms() {
       </div>
 
       <Card>
-        <CardTitle hint="Frequência: bíceps/antebraços no Upper A, tríceps/antebraços/ombros no Upper B — cada grupo treinado ~2×/semana">Exercícios e progressão</CardTitle>
+        <CardTitle>Exercícios e progressão</CardTitle>
         {Object.entries(ARM_EXERCISES).map(([g, ids]) => (
           <div key={g} className="mb-3">
             <p className="mb-1 text-sm font-semibold">{g}</p>
@@ -81,11 +81,8 @@ export default function Arms() {
             fmtX={(v) => fmtDay(String(v))}
           />
         ) : (
-          <ChartEmpty>Registre medidas de braço/antebraço pelo menos duas vezes para ver a evolução. Nenhuma previsão de circunferência futura é gerada.</ChartEmpty>
+          <ChartEmpty>Mín. 2 medições</ChartEmpty>
         )}
-        <Note>
-          <b>Como medir:</b> braço relaxado ao lado do corpo, fita no ponto médio entre acrômio e olécrano (ou braço contraído a 90°, sempre o mesmo método); antebraço na maior circunferência com o braço estendido e a mão relaxada. Meça no mesmo horário, antes do treino, fita sem apertar a pele, e registre o lado.
-        </Note>
       </Card>
     </Page>
   );

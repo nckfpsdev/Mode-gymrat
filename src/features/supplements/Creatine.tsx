@@ -4,7 +4,7 @@ import { currentWeight } from '@/domain/insights';
 import { adherence, creatineReference, inventoryStatus, monthlyConsumption, packageDurationDays, monthlyCost } from '@/domain/supplements';
 import { lastNDays, fmtDay } from '@/domain/time';
 import { navigate } from '@/app/router';
-import { Button, Card, CardTitle, Empty, Note, Page, ProvenanceBadge, Stat, cx, fmt } from '@/ui/kit';
+import { Button, Card, CardTitle, Empty, Note, Page, Stat, cx, fmt } from '@/ui/kit';
 import { SupplementToday } from './SupplementToday';
 
 export default function Creatine() {
@@ -24,7 +24,7 @@ export default function Creatine() {
   const pkg = inv?.packageAmount ?? prod?.packageSize;
 
   return (
-    <Page title="Gestão de creatina" subtitle="Creatina monohidratada · todos os dias, inclusive descanso" back="/suplementos">
+    <Page title="Gestão de creatina" back="/suplementos">
       <Card><SupplementToday /></Card>
       <Card>
         <CardTitle icon={Atom} color="var(--fat)">Dose</CardTitle>
@@ -34,7 +34,6 @@ export default function Creatine() {
           <Stat label="Referência matemática" value={fmt(ref.mathematicalRefG, 3)} unit="g" prov="estimated" sub={`${fmt(w, 2)} kg × 0,05 g/kg`} />
           <Stat label="Porção do produto" value={ref.productServingG ? fmt(ref.productServingG, 1) : '—'} unit="g" sub={prod ? prod.name : 'nenhum produto selecionado'} />
         </div>
-        <Note>A referência de 0,05 g/kg é apenas educativa — não é uma fórmula superior nem obrigatória. Sua dose aprovada ({plan.dose} g) <b>não muda automaticamente</b> com o peso, nem ao atingir 68 kg. Saturação desativada; ciclagem não é necessária.</Note>
         <Button size="sm" className="mt-3" onClick={() => navigate('/suplementos')}>Alterar dose ou produto no plano</Button>
       </Card>
       <Card>
@@ -42,7 +41,7 @@ export default function Creatine() {
         <div className="grid grid-cols-7 gap-1.5" role="img" aria-label={`Creatina tomada em ${days.filter((d) => taken.has(d)).length} dos últimos 28 dias`}>
           {days.map((d) => <div key={d} title={fmtDay(d)} className={cx('aspect-square rounded-md', taken.has(d) ? 'bg-accent' : d < plan.startedOn ? 'bg-bg-2' : 'bg-surface-3')} />)}
         </div>
-        <p className="mt-2 text-xs text-text-3">Dose esquecida: apenas continue no dia seguinte. Nunca dobre a próxima dose. Registros duplicados no mesmo dia são bloqueados.</p>
+        <p className="mt-2 text-xs text-text-3">Esqueceu? Retome amanhã — não dobre.</p>
       </Card>
       <Card>
         <CardTitle icon={Package}>Estoque e custos</CardTitle>
@@ -53,17 +52,14 @@ export default function Creatine() {
           <Stat label="Gasto mensal" value={price && pkg ? `R$ ${fmt(monthlyCost(price, pkg, daily), 2)}` : '—'} />
         </div>
         {st?.reorder && <Note tone="warn">Estoque para menos de 10 dias — hora de repor.</Note>}
-        {!inv && <p className="mt-2 text-sm text-text-2">Registre a embalagem aberta em “Meu plano → Abrir embalagem” para acompanhar estoque.</p>}
+        
       </Card>
       <Card>
         <CardTitle>Precauções</CardTitle>
-        <ul className="list-disc space-y-1 pl-5 text-sm text-text-2">
-          <li>Doença renal, uso de medicamentos nefrotóxicos ou restrição médica: use apenas com orientação profissional.</li>
-          <li>A creatina pode elevar a creatinina sérica sem indicar dano renal — informe o uso ao fazer exames.</li>
-          <li>Ganho inicial de ~0,5–2 kg pode ser água intramuscular; o motor adaptativo considera essa flutuação.</li>
-          <li>Hidrate-se normalmente; não é necessário excesso de água.</li>
+        <ul className="list-disc space-y-0.5 pl-4 text-[13px] text-text-2">
+          <li>Doença renal ou medicação nefrotóxica: só com orientação.</li>
+          <li>Pode elevar a creatinina sérica — informe ao fazer exames.</li>
         </ul>
-        <div className="mt-3"><ProvenanceBadge kind="estimated" /> <span className="text-xs text-text-3">Valores de estoque e custo calculados pelos seus registros.</span></div>
       </Card>
     </Page>
   );

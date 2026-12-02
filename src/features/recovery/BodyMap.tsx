@@ -56,8 +56,8 @@ export function BodyMap({ statuses, selected, onSelect }: { statuses: MuscleStat
   const shapes = side === 'front' ? FRONT : BACK;
   return (
     <div>
-      <div className="mx-auto mb-3 max-w-xs"><Segmented size="sm" label="Vista" value={side} onChange={setSide} options={[{ value: 'front', label: 'Frente' }, { value: 'back', label: 'Costas' }]} /></div>
-      <svg viewBox="30 10 140 360" className="mx-auto h-[340px] w-auto" role="group" aria-label={`Mapa muscular — ${side === 'front' ? 'frente' : 'costas'}`}>
+      <div className="mx-auto mb-2 max-w-[200px]"><Segmented size="sm" label="Vista" value={side} onChange={setSide} options={[{ value: 'front', label: 'Frente' }, { value: 'back', label: 'Costas' }]} /></div>
+      <svg viewBox="30 10 140 360" className="mx-auto h-[260px] w-auto" role="group" aria-label={`Mapa muscular — ${side === 'front' ? 'frente' : 'costas'}`}>
         <defs>
           <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="6" height="6" fill="var(--surface-3)" />
@@ -87,7 +87,7 @@ export function BodyMap({ statuses, selected, onSelect }: { statuses: MuscleStat
           );
         })}
       </svg>
-      <ul className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs text-text-2" aria-label="Legenda">
+      <ul className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-text-2" aria-label="Legenda">
         {(Object.keys(MUSCLE_STATE_LABEL) as MuscleState[]).map((k) => (
           <li key={k} className="flex items-center gap-1.5">
             <svg width="12" height="12" aria-hidden><rect width="12" height="12" rx="3" fill={FILL[k]} /></svg>

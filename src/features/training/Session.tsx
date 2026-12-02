@@ -36,8 +36,7 @@ export default function SessionView({ params }: { params: Record<string, string>
       back="/treino"
       actions={!readOnly && <Button variant="primary" icon={Flag} onClick={() => setFinish(true)}>Concluir</Button>}
     >
-      {!readOnly && reduced && <Note tone="warn">Recuperação reduzida hoje: as sugestões de progressão ficam em “manter”. Priorize técnica e RIR 3–4.</Note>}
-      {!readOnly && c.prefs.adaptationMode && <Note>Modo adaptação ativo: séries reduzidas e RIR ≥ 3. Falha muscular não é necessária.</Note>}
+      {!readOnly && reduced && <Note tone="warn">Recuperação reduzida: manter cargas, RIR 3–4</Note>}
       {plannedList.map((p) => (
         <ExerciseBlock key={p.id} session={session} planned={p} reduced={reduced} readOnly={readOnly} onRest={(sec) => setRest({ until: Date.now() + sec * 1000, total: sec })} />
       ))}
@@ -133,13 +132,11 @@ function ExerciseBlock({ session, planned, reduced, readOnly, onRest }: { sessio
                 <button onClick={() => setWarm((w) => !w)} aria-pressed={warm} className={cx('h-11 rounded-xl border px-3 text-sm', warm ? 'border-transparent bg-surface-3 text-text' : 'border-line text-text-2')}>Aquecimento</button>
                 <Button variant="primary" full icon={Check} disabled={reps === '' || load === ''} onClick={log}>Registrar série</Button>
               </div>
-              <p className="mt-1.5 text-[11px] text-text-3">RIR = repetições que ainda conseguiria fazer. Não é preciso chegar à falha.</p>
             </>
           )}
         </div>
       )}
       <Sheet open={sub} onClose={() => setSub(false)} title="Substituir exercício">
-        <p className="mb-3 text-sm text-text-2">Por equipamento, preferência, desconforto ou experiência. A substituição vale para esta sessão.</p>
         <ul className="space-y-2">
           {ex?.substitutes.map((id) => {
             const alt = exerciseById(id);
@@ -193,7 +190,7 @@ function FinishSheet({ open, onClose, session }: { open: boolean; onClose: () =>
         <Scale label="Dificuldade percebida da sessão" min={1} max={10} value={rpe} onChange={setRpe} low="muito leve" high="máxima" />
         <Field label="Notas técnicas"><TextInput value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex.: ombro ok, pegada fraca no final" /></Field>
         <Select label="Observação rápida" value={preset} onChange={setPreset} options={[{ value: 'none', label: 'Sem observação' }, { value: 'pump', label: 'Boa sessão' }, { value: 'joint', label: 'Desconforto articular' }]} />
-        {preset === 'joint' && <Note tone="warn">Registre o desconforto também no check-in de amanhã. Dor articular persistente merece avaliação profissional.</Note>}
+        {preset === 'joint' && <Note tone="warn">Registre no check-in de amanhã</Note>}
         <Button variant="primary" full onClick={async () => {
           await actions.finishSession(session.id, rpe, [notes, preset === 'joint' ? 'Desconforto articular' : preset === 'pump' ? 'Boa sessão' : ''].filter(Boolean).join(' · ') || undefined);
           toast('Treino concluído');

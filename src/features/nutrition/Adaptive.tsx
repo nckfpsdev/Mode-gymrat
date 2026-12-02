@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Check, History, Sparkles, X, Calculator, Scale as ScaleIcon, Target } from 'lucide-react';
 import { useCtx, actions } from '@/state/actions';
 import { adjustment, currentWeight } from '@/domain/insights';
-import { estimate, buildPlan, goalEta, bmiCategory, ACTIVITY_FACTORS, KCAL_PER_KG_GAIN } from '@/domain/metabolic';
+import { estimate, buildPlan, goalEta, bmiCategory} from '@/domain/metabolic';
 import { checkMacroConsistency } from '@/domain/nutrition';
 import { dailyWeights, rollingAverage } from '@/domain/adaptive';
 import type { NutritionPlanVersion } from '@/domain/schemas';
@@ -32,7 +32,7 @@ export default function Adaptive() {
   const implied = plan ? plan.kcal - est.tdee : 0;
 
   return (
-    <Page title="Nutrição Adaptativa" subtitle="Metas que acompanham sua evolução — sempre com sua aprovação" back="/nutricao" actions={<Button icon={Calculator} onClick={() => setSim(true)}>Simular</Button>}>
+    <Page title="Nutrição Adaptativa" back="/nutricao" actions={<Button icon={Calculator} onClick={() => setSim(true)}>Simular</Button>}>
       {proposal && <ProposalCard proposal={proposal} current={plan} />}
 
       <Card tone={adj.status === 'below_range' || adj.status === 'above_range' ? 'warn' : 'default'}>
@@ -60,11 +60,7 @@ export default function Adaptive() {
             <Stat label="Faixa de proteína" value={`${fmt(est.proteinRangeG[0])}–${fmt(est.proteinRangeG[1])}`} unit="g" prov="estimated" sub="1,6–2,2 g/kg" />
             <Stat label="Ganho semanal escolhido" value={`${fmt(est.weeklyGainRangeKg[0] * 1000)}–${fmt(est.weeklyGainRangeKg[1] * 1000)}`} unit="g" sub={`${c.profile.goalRateMinPct}–${c.profile.goalRateMaxPct}% do peso/semana`} />
           </div>
-          {plan && (
-            <Note>
-              Pela estimativa ({ACTIVITY_FACTORS[c.profile.activityLevel].label.toLowerCase()}, fator {est.activityFactor}), a meta atual de {fmt(plan.kcal)} kcal fica {implied >= 0 ? `~${fmt(implied)} kcal acima` : `~${fmt(-implied)} kcal abaixo`} do gasto total estimado. Para o ganho escolhido seria necessário um superávit de ~{fmt(est.surplusRangeKcal[0])}–{fmt(est.surplusRangeKcal[1])} kcal/dia (supondo {KCAL_PER_KG_GAIN.toLocaleString('pt-BR')} kcal/kg). Como a equação pode errar 10% ou mais, a tendência real de peso das próximas semanas decide os ajustes.
-            </Note>
-          )}
+          {plan && <p className="mt-3 text-xs text-text-2">Meta {implied >= 0 ? '+' : '−'}{fmt(Math.abs(implied))} kcal vs. GET · superávit p/ faixa: {fmt(est.surplusRangeKcal[0])}–{fmt(est.surplusRangeKcal[1])} kcal</p>}
         </Card>
         <Card>
           <CardTitle icon={Target} color="var(--accent-ink)">Plano ativo</CardTitle>
@@ -72,13 +68,12 @@ export default function Adaptive() {
           <div className="mt-4 rounded-xl bg-surface-2 p-3 text-sm">
             <p className="text-text-2">Meta de peso: <b className="text-text">{fmt(c.profile.goalWeightKg, 1)} kg</b></p>
             <p className="mt-1 text-text-2">Previsão: {eta ? <b className="text-text">~{fmt(eta.weeks, 0)} semanas ({fmtDay(eta.date, { year: true })})</b> : 'dados insuficientes ou tendência sem ganho'}</p>
-            <p className="mt-1 text-xs text-text-3">Calculada apenas a partir da tendência observada. Alcançar a meta dispara uma revisão de objetivo, nunca um ganho indefinido.</p>
           </div>
         </Card>
       </div>
 
       <Card>
-        <CardTitle hint="Pesagens diárias e média móvel de 7 dias">Tendência de peso</CardTitle>
+        <CardTitle>Tendência de peso</CardTitle>
         {roll.length >= 2 ? (
           <TimeChart
             title="Peso corporal"
@@ -96,7 +91,7 @@ export default function Adaptive() {
       </Card>
 
       <Card>
-        <CardTitle icon={History} hint="Histórico completo de planos — nada é apagado">Versões do plano</CardTitle>
+        <CardTitle icon={History}>Versões do plano</CardTitle>
         <ol className="space-y-2">
           {history.map((p) => {
             const prev = c.s.nutritionPlans.find((x) => x.id === p.previousId);

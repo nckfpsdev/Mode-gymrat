@@ -4,7 +4,7 @@ import { useCtx, actions } from '@/state/actions';
 import { store } from '@/state/store';
 import { instantsFromClocks, sleepMetrics } from '@/domain/sleep';
 import type { SleepLog } from '@/domain/schemas';
-import { addDays, clockTime, fmtDuration, zonedToInstant } from '@/domain/time';
+import { addDays, clockTime, fmtDuration, fmtHM, hm, zonedToInstant } from '@/domain/time';
 import { navigate, query, useRoute } from '@/app/router';
 import { Button, Card, Disclosure, Field, Note, NumberInput, Page, Scale, Segmented, Select, TextInput, Toggle, cx, fmt, toast } from '@/ui/kit';
 
@@ -16,8 +16,8 @@ export default function SleepLogForm() {
   const [kind, setKind] = useState<'main' | 'nap'>(existing?.kind ?? 'main');
   const [date, setDate] = useState(existing?.date ?? c.today);
   const t = (iso: string | undefined, d: string) => (iso ? clockTime(iso, c.tz) : d);
-  const [inBed, setInBed] = useState(t(existing?.inBedAt, '22:00'));
-  const [tried, setTried] = useState(t(existing?.triedSleepAt, '22:15'));
+  const [inBed, setInBed] = useState(t(existing?.inBedAt, fmtHM(hm(c.prefs.sleep.bedtime) - 15)));
+  const [tried, setTried] = useState(t(existing?.triedSleepAt, c.prefs.sleep.bedtime));
   const [wake, setWake] = useState(t(existing?.finalWakeAt, c.prefs.sleep.wake));
   const [outBed, setOutBed] = useState(t(existing?.outOfBedAt, c.prefs.sleep.wake));
   const [latency, setLatency] = useState<number | ''>(existing?.latencyMin ?? 15);
@@ -35,7 +35,7 @@ export default function SleepLogForm() {
   const duplicate = kind === 'main' && c.s.sleep.some((s) => s.kind === 'main' && s.date === date && s.id !== existing?.id);
 
   return (
-    <Page title={existing ? 'Editar registro de sono' : 'Diário de sono'} subtitle="Estimativas a partir dos horários que você informa" back="/sono">
+    <Page title={existing ? 'Editar registro de sono' : 'Diário de sono'} back="/sono">
       <Segmented label="Tipo" value={kind} onChange={setKind} options={[{ value: 'main', label: 'Noite' }, { value: 'nap', label: 'Cochilo' }]} />
       <Card className="space-y-4">
         <Field label={kind === 'main' ? 'Data em que acordou' : 'Data do cochilo'}><TextInput type="date" value={date} max={c.today} onChange={(e) => setDate(e.target.value)} /></Field>

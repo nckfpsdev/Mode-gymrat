@@ -18,7 +18,7 @@ export default function Foods() {
   const mine = s.foods.filter((f) => f.source !== 'recipe');
   const recipes = s.foods.filter((f) => f.source === 'recipe');
   return (
-    <Page title="Meus alimentos" subtitle="Cadastros manuais, rótulos, receitas e refeições salvas" back="/nutricao">
+    <Page title="Meus alimentos" back="/nutricao">
       <Segmented label="Tipo" value={tab} onChange={setTab} options={[{ value: 'foods', label: `Alimentos (${mine.length})` }, { value: 'recipes', label: `Receitas (${recipes.length})` }, { value: 'meals', label: `Refeições (${s.savedMeals.length})` }]} />
       {tab === 'foods' && (
         <Card className="!p-2">

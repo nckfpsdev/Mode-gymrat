@@ -3,7 +3,7 @@ import { useCtx } from '@/state/actions';
 import { store } from '@/state/store';
 import { hydrationTarget, dayPlan } from '@/domain/insights';
 import { clockTime, fmtDay, lastNDays, weekdayName } from '@/domain/time';
-import { Card, CardTitle, IconButton, Note, Page } from '@/ui/kit';
+import { Card, CardTitle, IconButton, Page } from '@/ui/kit';
 import { TimeChart } from '@/ui/charts';
 import { WaterQuick } from './WaterQuick';
 
@@ -40,7 +40,6 @@ export default function Hydration() {
         <TimeChart title="Hidratação diária" description="Água registrada por dia nos últimos 14 dias" data={data} x="day" series={[{ key: 'ml', label: 'Água', color: 'var(--info)', type: 'bar' }]} unit="ml" fmtX={(v) => `${weekdayName(String(v), true)} ${fmtDay(String(v)).split(' ')[0]}`} band={{ y1: c.prefs.hydrationMinMl, y2: c.prefs.hydrationMaxMl, label: 'Meta' }} height={200} />
         <p className="mt-2 text-xs text-text-3">{tracked.length} de 14 dias com registro. Dias sem registro aparecem vazios.</p>
       </Card>
-      <Note>A necessidade de água varia com clima, sudorese e duração do treino (ACSM 2007). Alimentos também fornecem água. Não é necessário — nem seguro — forçar grandes volumes; a meta não aumenta automaticamente com o peso. Em Fortaleza, dias quentes e treinos longos podem justificar mais líquido e eletrólitos.</Note>
     </Page>
   );
 }

@@ -7,7 +7,7 @@ import { NUTRIENTS } from '@/domain/nutrients';
 import { newId } from '@/domain/time';
 import { fileToDataUrl } from '@/lib/image';
 import { useCtx } from '@/state/actions';
-import { Button, Field, IconButton, Note, NumberInput, Select, Sheet, TextInput, Toggle, toast } from '@/ui/kit';
+import { Button, Field, IconButton, NumberInput, Select, Sheet, TextInput, Toggle, toast } from '@/ui/kit';
 
 type Line = SupplementLabel['lines'][number];
 const LINE_KEYS = [...NUTRIENTS.filter((n) => n.group !== 'energy' || n.key === 'energy_kcal').map((n) => ({ key: n.key, label: n.label, unit: n.unit })), { key: 'trans_fat_g', label: 'Gorduras trans', unit: 'g' }, { key: 'other', label: 'Outro ativo', unit: 'mg' }];
@@ -98,7 +98,7 @@ export function ProductForm({ open, onClose, product }: { open: boolean; onClose
             </div>
           ))}
           <Button size="sm" icon={Plus} onClick={() => setLines((x) => [...x, { key: 'protein_g', label: 'Proteína', amount: 0, unit: 'g' }])}>Linha</Button>
-          <p className="mt-1 text-xs text-text-3">Minerais: informe o conteúdo ELEMENTAR (ex.: magnésio, não “citrato de magnésio”). Ômega-3: informe EPA + DHA, não o total de óleo.</p>
+          <p className="mt-1 text-xs text-text-3">Minerais: valor elementar · Ômega-3: EPA+DHA</p>
         </div>
         <Field label="Ingredientes"><TextInput value={ingredients} onChange={(e) => setIngredients(e.target.value)} /></Field>
         <Field label="Alergênicos"><TextInput value={allergens} onChange={(e) => setAllergens(e.target.value)} /></Field>
@@ -110,7 +110,6 @@ export function ProductForm({ open, onClose, product }: { open: boolean; onClose
           {labelImg && <img src={labelImg} alt="Foto do rótulo" className="size-20 rounded-xl object-cover" />}
           <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface-2 px-4 text-sm"><Camera className="size-4" /> Foto do rótulo (referência)<input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setLabelImg(await fileToDataUrl(f, 1200)); }} /></label>
         </div>
-        {labelImg && <Note>A foto do rótulo serve como referência para você transcrever os valores acima — o app não lê rótulos automaticamente.</Note>}
         <Toggle checked={verified} onChange={setVerified} label="Conferi os dados com a embalagem" description="Sem esta confirmação o produto fica marcado como não verificado." />
         {product?.labelHistory?.length ? <p className="text-xs text-text-3">{product.labelHistory.length} versão(ões) anterior(es) do rótulo preservada(s).</p> : null}
       </div>

@@ -7,7 +7,7 @@ Executado em 2026-12-01 no ambiente de build (Linux, Node 22, JDK 21, Android SD
 | Camada | Comando | Resultado |
 |---|---|---|
 | TypeScript estrito | `npm run typecheck` | ✅ sem erros |
-| Unitários + integração | `npm test` | ✅ **107/107** em 9 arquivos |
+| Unitários + integração | `npm test` | ✅ **110/110** em 9 arquivos |
 | E2E (build de produção, Chromium 390×844, fuso America/Fortaleza) | `npm run test:e2e` | ✅ **13/13** verificações |
 | Varredura de rotas (32 telas) | Playwright | ✅ todas renderizam; 0 erros de console; 0 rolagem horizontal a 390 px |
 | Acessibilidade automatizada (nomes acessíveis de botões, switches, rádios, campos, imagens) | Playwright | ✅ 0 pendências após correção de 23 campos sem rótulo e 3 switches sem nome |

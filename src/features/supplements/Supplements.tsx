@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, FlaskConical, GitCompare, Package, Pill as PillIcon, Plus, ShieldAlert, Sparkles, Atom, CalendarClock } from 'lucide-react';
+import { ChevronDown, AlertTriangle, FlaskConical, GitCompare, Package, Pill as PillIcon, Plus, ShieldAlert, Sparkles, Atom, CalendarClock } from 'lucide-react';
 import { useCtx } from '@/state/actions';
 import { currentWeight } from '@/domain/insights';
 import { recommend, combinedIntake, REC_STATE_LABEL, adherence, inventoryStatus, productMetrics, type RecState } from '@/domain/supplements';
 import { INGREDIENTS, CATEGORY_LABEL, GRADE_LABEL, INGREDIENT_INDEX, type IngredientCategory } from '@/data/ingredients';
 import { navigate } from '@/app/router';
-import { Badge, Button, Card, CardTitle, Disclosure, Empty, LinkRow, Note, Page, Segmented, fmt } from '@/ui/kit';
+import { Badge, Button, Card, CardTitle, Empty, LinkRow, Page, Segmented, fmt } from '@/ui/kit';
 import { SupplementToday } from './SupplementToday';
 import { PlanSheet, InventorySheet, AdverseSheet } from './PlanSheets';
 import { ProductForm } from './ProductForm';
@@ -26,58 +26,68 @@ export default function Supplements() {
   const [inv, setInv] = useState<string | null>(null);
   const [adverse, setAdverse] = useState(false);
   const [newProduct, setNewProduct] = useState(false);
+  const [openGroups, setOpenGroups] = useState<RecState[]>([]);
+  const [openRec, setOpenRec] = useState<string | null>(null);
   const w = currentWeight(c).kg;
   const input = { profile: c.profile, plan: c.plan, foodLogs: c.s.foodLogs, intakes: c.s.supplementIntakes, plans: c.s.supplementPlans, products: c.s.supplementProducts, today: c.today, weightKg: w };
   const recs = useMemo(() => recommend(input), [c]); // eslint-disable-line react-hooks/exhaustive-deps
   const comb = useMemo(() => combinedIntake(input), [c]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Page title="Supplement Lab" subtitle="Alimentos primeiro. Suplementos só quando fazem sentido para você." back="/mais">
+    <Page title="Supplement Lab" back="/mais">
       <Segmented label="Seção" value={tab} onChange={setTab} options={[{ value: 'recs', label: 'Para mim' }, { value: 'plan', label: 'Meu plano' }, { value: 'catalog', label: 'Produtos' }, { value: 'library', label: 'Ingredientes' }]} />
 
       {(comb.excesses.length > 0 || comb.duplicates.length > 0) && (
         <Card tone="crit">
           <CardTitle icon={ShieldAlert} color="var(--crit)">Atenção à ingestão combinada</CardTitle>
           <ul className="list-disc space-y-1 pl-5 text-sm">{[...comb.excesses.map((e) => e.message), ...comb.duplicates.map((d) => `Duplicidade: ${d}`)].map((m) => <li key={m}>{m}</li>)}</ul>
-          <p className="mt-2 text-xs text-text-3">O app não possui base validada de interações medicamentosas — informe seus medicamentos a um profissional.</p>
         </Card>
       )}
 
       {tab === 'recs' && (
         <>
-          <Note>Classificação determinística, baseada nos seus registros e na evidência por ingrediente. Nada é prescrito automaticamente; nenhum suplemento é necessário para progredir.</Note>
-          {(['relevant', 'conditional', 'professional', 'excess_risk', 'insufficient_data', 'unnecessary'] as RecState[]).map((st) => {
+          {(['excess_risk', 'relevant', 'conditional', 'professional', 'insufficient_data', 'unnecessary'] as RecState[]).map((st) => {
             const list = recs.filter((r) => r.state === st);
             if (!list.length) return null;
+            const collapsed = (st === 'unnecessary' || st === 'insufficient_data') && !openGroups.includes(st);
             return (
-              <section key={st}>
-                <h2 className="mt-2 mb-2 flex items-center gap-2 px-1 text-sm font-semibold"><Badge tone={STATE_TONE[st]}>{REC_STATE_LABEL[st]}</Badge><span className="text-text-3">{list.length}</span></h2>
-                <div className="space-y-2.5">
-                  {list.map((r) => (
-                    <Card key={r.ingredient.id} className="!p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <button className="text-left text-[15px] font-semibold hover:underline" onClick={() => navigate(`/suplementos/ingrediente/${r.ingredient.id}`)}>{r.ingredient.name}</button>
-                          <p className="text-xs text-text-2">{GRADE_LABEL[r.ingredient.grade]} para: {r.ingredient.indication.toLowerCase()}</p>
-                        </div>
-                        {st !== 'unnecessary' && st !== 'insufficient_data' && !c.s.supplementPlans.some((p) => p.active && p.ingredientId === r.ingredient.id) && (
-                          <Button size="sm" icon={Plus} onClick={() => setPlanFor({ ingredientId: r.ingredient.id })}>Plano</Button>
-                        )}
-                      </div>
-                      <p className="mt-2 text-sm">{r.headline}</p>
-                      {r.foodFirst.length > 0 && <p className="mt-2 text-sm text-text-2"><b className="text-text">Alimentos primeiro:</b> {r.foodFirst.join(' · ')}</p>}
-                      {(r.data.length > 0 || r.whenUnnecessary) && (
-                        <div className="mt-2">
-                          <Disclosure summary={<span className="text-xs text-text-2">Dados usados · confiança {r.confidence}</span>}>
-                            <ul className="list-disc space-y-1 pl-4 text-xs">{[...r.data, ...r.why].map((d) => <li key={d}>{d}</li>)}</ul>
-                            {r.whenUnnecessary && <p className="mt-2 text-xs"><b>Quando é desnecessário:</b> {r.whenUnnecessary}</p>}
-                          </Disclosure>
-                        </div>
-                      )}
-                    </Card>
-                  ))}
-                </div>
-              </section>
+              <Card key={st} className="!p-0">
+                <button onClick={() => setOpenGroups((g) => (g.includes(st) ? g.filter((x) => x !== st) : [...g, st]))} className="flex w-full items-center gap-2 px-3 py-2.5 text-left" aria-expanded={!collapsed}>
+                  <Badge tone={STATE_TONE[st]}>{REC_STATE_LABEL[st]}</Badge>
+                  <span className="tabular text-xs text-text-3">{list.length}</span>
+                  <ChevronDown className={`ml-auto size-4 text-text-3 transition ${collapsed ? '-rotate-90' : ''}`} aria-hidden />
+                </button>
+                {!collapsed && (
+                  <ul className="divide-y divide-line border-t border-line">
+                    {list.map((r) => {
+                      const open = openRec === r.ingredient.id;
+                      const canPlan = st !== 'unnecessary' && st !== 'insufficient_data' && !c.s.supplementPlans.some((p) => p.active && p.ingredientId === r.ingredient.id);
+                      return (
+                        <li key={r.ingredient.id}>
+                          <button onClick={() => setOpenRec(open ? null : r.ingredient.id)} className="flex w-full items-center gap-2 px-3 py-2 text-left" aria-expanded={open}>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[14px] font-medium">{r.ingredient.name}</span>
+                              {!open && <span className="block truncate text-xs text-text-2">{r.headline}</span>}
+                            </span>
+                            <ChevronDown className={`size-4 shrink-0 text-text-3 transition ${open ? 'rotate-180' : ''}`} aria-hidden />
+                          </button>
+                          {open && (
+                            <div className="space-y-1.5 px-3 pb-3 text-[13px]">
+                              <p>{r.headline}</p>
+                              {r.foodFirst.length > 0 && <p className="text-text-2">Alimentos: {r.foodFirst.join(' · ')}</p>}
+                              {r.data.length > 0 && <p className="text-xs text-text-3">{r.data.join(' · ')}</p>}
+                              <div className="flex gap-2 pt-1">
+                                {canPlan && <Button size="sm" variant="primary" icon={Plus} onClick={() => setPlanFor({ ingredientId: r.ingredient.id })}>Plano</Button>}
+                                <Button size="sm" variant="ghost" onClick={() => navigate(`/suplementos/ingrediente/${r.ingredient.id}`)}>Evidência</Button>
+                              </div>
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </Card>
             );
           })}
         </>
@@ -110,11 +120,7 @@ export default function Supplements() {
                         </div>
                         <Button size="sm" variant="ghost" onClick={() => setPlanFor({ planId: p.id })}>Editar</Button>
                       </div>
-                      <div className="tabular mt-2 grid grid-cols-3 gap-2 text-xs">
-                        <div className="rounded-lg bg-surface-2 p-2"><p className="text-text-2">Adesão (30d)</p><p className="font-semibold">{Math.round(a.ratio * 100)}% · {a.taken}/{a.days}</p></div>
-                        <div className="rounded-lg bg-surface-2 p-2"><p className="text-text-2">Sequência</p><p className="font-semibold">{a.streak} dia(s)</p></div>
-                        <div className="rounded-lg bg-surface-2 p-2"><p className="text-text-2">Custo mensal</p><p className="font-semibold">{m?.monthlyCost != null ? `R$ ${fmt(m.monthlyCost, 2)}` : invs[0]?.priceBRL ? `R$ ${fmt((invs[0].priceBRL / invs[0].packageAmount) * p.dose * p.servingsPerDay * 30, 2)}` : '—'}</p></div>
-                      </div>
+                      <p className="tabular mt-1 text-xs text-text-2">Adesão {Math.round(a.ratio * 100)}% ({a.taken}/{a.days}) · sequência {a.streak} · {m?.monthlyCost != null ? `R$ ${fmt(m.monthlyCost, 2)}/mês` : invs[0]?.priceBRL ? `R$ ${fmt((invs[0].priceBRL / invs[0].packageAmount) * p.dose * p.servingsPerDay * 30, 2)}/mês` : 'custo —'}</p>
                       {invs.map((iv) => {
                         const st = inventoryStatus(iv, c.s.supplementIntakes, p);
                         return (
@@ -149,7 +155,6 @@ export default function Supplements() {
             <Button icon={GitCompare} onClick={() => navigate('/suplementos/comparar')}>Comparar produtos</Button>
             <Button icon={Plus} onClick={() => setNewProduct(true)}>Cadastrar produto</Button>
           </div>
-          <Note>Catálogo verificado nas páginas oficiais dos fabricantes em 01/12/2026 (8 marcas). Rótulos que não estavam disponíveis nas páginas aparecem como “Rótulo incompleto” — complete-os a partir da embalagem. A presença de uma marca não indica superioridade ou endosso. Fotos de produtos não são incluídas por direitos autorais — você pode fotografar sua embalagem.</Note>
           <Card className="!p-2">
             <ul className="divide-y divide-line">
               {[...c.s.supplementProducts].sort((a, b) => a.category.localeCompare(b.category, 'pt-BR') || a.manufacturer.localeCompare(b.manufacturer, 'pt-BR')).map((p) => {
@@ -183,8 +188,7 @@ export default function Supplements() {
               ))}
             </Card>
           ))}
-          <Card className="!p-2"><LinkRow icon={Sparkles} color="var(--sleep)" title="Suplementos e sono (educativo)" subtitle="Magnésio, melatonina, glicina, L-teanina" to="/sono/suplementos" /></Card>
-          <Note tone="warn">Não são abordados nem recomendados: esteroides anabolizantes, SARMs, pró-hormônios, combinações de estimulantes ou produtos hormonais não regulamentados.</Note>
+          <Card className="!p-2"><LinkRow icon={Sparkles} color="var(--sleep)" title="Suplementos e sono (educativo)" to="/sono/suplementos" /></Card>
         </>
       )}
 

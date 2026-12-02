@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { useCtx, actions } from '@/state/actions';
 import { query, useRoute } from '@/app/router';
 import { hm } from '@/domain/time';
-import { Button, Card, CardTitle, Note, Page, Segmented, Toggle, cx } from '@/ui/kit';
+import { Button, Card, CardTitle, Page, Segmented, Toggle, cx } from '@/ui/kit';
 import { success } from '@/native/haptics';
 
 export default function Routine() {
@@ -20,7 +20,7 @@ export default function Routine() {
   const log = c.s.routineLogs.find((r) => r.id === `${c.today}:${kind}`);
   const nowMin = hm(new Intl.DateTimeFormat('en-GB', { timeZone: c.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(c.now));
   return (
-    <Page title={kind === 'evening' ? 'Rotina noturna' : 'Rotina da manhã'} subtitle="Consistência, não perfeição" back="/sono">
+    <Page title={kind === 'evening' ? 'Rotina noturna' : 'Rotina da manhã'} back="/sono">
       <Segmented label="Rotina" value={kind} onChange={setKind} options={[{ value: 'evening', label: 'Noite' }, { value: 'morning', label: 'Manhã' }]} />
       {kind === 'evening' && <Card><Toggle checked={night} onChange={setNight} label="Modo noturno" description="Cores mais quentes e escuras, sem animações chamativas." /></Card>}
       <Card>
@@ -45,15 +45,14 @@ export default function Routine() {
       </Card>
       {kind === 'evening' && (
         <>
+          <Bedroom />
           <Breathing />
           <div className="grid gap-4 md:grid-cols-2">
             <Countdown title="Leitura" minutes={20} />
             <Countdown title="Relaxamento" minutes={10} />
           </div>
-          <Note>Telas: prefira luz quente e brilho baixo após as {c.prefs.routine.find((r) => r.id === 'dim')?.time ?? '20:30'}. Sem pressão: se não conseguir dormir em ~20 min, levante-se, faça algo calmo com pouca luz e volte quando sentir sono.</Note>
         </>
       )}
-      {kind === 'morning' && <Note>Luz natural pela manhã ajuda a ancorar o ritmo circadiano. Nunca olhe diretamente para o sol. Mantenha o horário de acordar também nos fins de semana (variação ideal ≤ 1 h).</Note>}
     </Page>
   );
 }
@@ -109,7 +108,7 @@ function Breathing() {
   }, [on]);
   return (
     <Card>
-      <CardTitle icon={Wind} color="var(--sleep)" hint="Inspire 4 s · expire 6 s · 5–10 minutos">Respiração guiada</CardTitle>
+      <CardTitle icon={Wind} color="var(--sleep)">Respiração guiada</CardTitle>
       <div className="flex flex-col items-center py-4">
         <motion.div
           className="flex size-40 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--sleep)_18%,transparent)]"
@@ -122,6 +121,28 @@ function Breathing() {
         <p className="sr-only" aria-live="polite">{on ? (phase === 'in' ? 'Inspire' : 'Expire') : ''}</p>
         <p className="mt-3 text-xs text-text-3">{cycles} ciclo(s)</p>
         <Button className="mt-2" variant={on ? 'secondary' : 'primary'} icon={on ? Pause : Play} onClick={() => { setOn((o) => !o); setCycles(0); }}>{on ? 'Parar' : 'Começar'}</Button>
+      </div>
+    </Card>
+  );
+}
+
+const BEDROOM: [string, string][] = [['temp', 'Fresco'], ['dark', 'Escuro'], ['noise', 'Silêncio'], ['air', 'Ventilado'], ['screens', 'Celular longe'], ['light', 'Luz quente']];
+
+function Bedroom() {
+  const c = useCtx();
+  const log = c.s.routineLogs.find((r) => r.id === `${c.today}:bedroom`);
+  return (
+    <Card className="!p-3">
+      <CardTitle>Quarto</CardTitle>
+      <div className="flex flex-wrap gap-2">
+        {BEDROOM.map(([id, label]) => {
+          const on = !!log?.done.includes(id);
+          return (
+            <button key={id} aria-pressed={on} onClick={() => actions.toggleRoutine(c.today, 'bedroom', id)} className={cx('inline-flex h-9 items-center gap-1 rounded-lg px-3 text-[13px]', on ? 'bg-[color-mix(in_srgb,var(--good)_16%,transparent)] text-good' : 'bg-surface-2 text-text-2')}>
+              {on && <Check className="size-3.5" aria-hidden />}{label}
+            </button>
+          );
+        })}
       </div>
     </Card>
   );

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ShieldCheck, Lock, Activity } from 'lucide-react';
 import { actions } from '@/state/actions';
 import { useSnapshot } from '@/state/store';
-import { Button, Card, Field, NumberInput, Note } from '@/ui/kit';
+import { Button, Card, Field, NumberInput} from '@/ui/kit';
 import { bmi } from '@/domain/metabolic';
 
 export default function Onboarding() {
@@ -40,7 +40,7 @@ export default function Onboarding() {
           <div className="grid grid-cols-2 gap-3">
             <Field label="Idade"><NumberInput value={age} onChange={setAge} unit="anos" /></Field>
             <Field label="Altura"><NumberInput value={height} onChange={setHeight} unit="cm" /></Field>
-            <Field label="Peso atual" hint="Linha de base"><NumberInput value={weight} onChange={setWeight} unit="kg" /></Field>
+            <Field label="Peso atual"><NumberInput value={weight} onChange={setWeight} unit="kg" /></Field>
             <Field label="Meta inicial"><NumberInput value={goal} onChange={setGoal} unit="kg" /></Field>
           </div>
           {valid && <p className="text-sm text-text-2">IMC inicial: <span className="tabular font-semibold text-text">{bmi(weight as number, height as number).toFixed(1).replace('.', ',')}</span></p>}
@@ -56,7 +56,6 @@ export default function Onboarding() {
             <p className="flex gap-3"><Activity className="mt-0.5 size-5 shrink-0 text-recovery" /> Metas e índices são estimativas transparentes. Nada muda nas suas metas, treino ou suplementação sem sua aprovação.</p>
             <p className="flex gap-3"><Lock className="mt-0.5 size-5 shrink-0 text-sleep" /> Seus dados ficam apenas neste dispositivo. Não há conta, nuvem ou envio de dados sem seu consentimento.</p>
           </div>
-          <Note>As metas iniciais (2.450 kcal · 125 g P · 330 g C · 70 g G) são pontos de partida. O motor adaptativo propõe ajustes com base na sua tendência de peso real.</Note>
           <div className="flex gap-2">
             <Button onClick={() => setStep(0)}>Voltar</Button>
             <Button variant="primary" full onClick={finish}>Começar</Button>

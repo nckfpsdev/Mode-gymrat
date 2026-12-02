@@ -1,256 +1,225 @@
-import { useMemo } from 'react';
-import { Activity, BedDouble, ChevronRight, Dumbbell, FlaskConical, Moon, Scale as ScaleIcon, Sparkles, Utensils, Zap, ListChecks, Microscope, CalendarCheck } from 'lucide-react';
-import { useCtx } from '@/state/actions';
-import { currentWeight, dailyRecommendations, checklist, dayPlan, recoveryToday, todayIntake, adjustment } from '@/domain/insights';
+import { useMemo, useState } from 'react';
+import { Check, ChevronRight, Droplets, Dumbbell, FlaskConical, Moon, Scale as ScaleIcon, TriangleAlert, Utensils } from 'lucide-react';
+import { useCtx, actions } from '@/state/actions';
+import { currentWeight, dailyRecommendations, checklist, dayPlan, recoveryToday, todayIntake, adjustment, hydrationTarget } from '@/domain/insights';
 import { BAND_LABEL } from '@/domain/recovery';
 import { sleepMetrics } from '@/domain/sleep';
-import { fmtDay, fmtDuration, weekStart, weekdayName } from '@/domain/time';
-import { dailyWeights, rollingAverage } from '@/domain/adaptive';
+import { fmtDay, fmtDurationShort, weekStart, weekdayName } from '@/domain/time';
 import { MICRONUTRIENTS } from '@/domain/nutrients';
 import { sessionsInWeek, WEEK_PLAN } from '@/domain/training';
+import { intakeId } from '@/domain/supplements';
 import { navigate } from '@/app/router';
-import { Badge, Button, Card, CardTitle, Empty, MacroBar, ProvenanceBadge, Ring, Stat, fmt, cx } from '@/ui/kit';
+import { Button, Card, ProgressBar, Ring, cx, fmt, toast } from '@/ui/kit';
 import { Spark } from '@/ui/charts';
-import { RecCard } from '../shared/RecCard';
+import { dailyWeights, rollingAverage } from '@/domain/adaptive';
 import { Checklist } from '../shared/Checklist';
-import { WaterQuick } from '../hydration/WaterQuick';
-import { SupplementToday } from '../supplements/SupplementToday';
+import { tap } from '@/native/haptics';
 
-function greeting(h: number) {
-  return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+/** Tappable compact tile. */
+function Tile({ icon: Icon, label, color, to, children, className }: { icon: typeof Moon; label: string; color: string; to: string; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={cx('rounded-2xl border border-line bg-surface p-3', className)}>
+      <button onClick={() => { tap(); navigate(to); }} className="mb-1.5 flex w-full items-center gap-1.5 text-left text-[12px] font-medium text-text-2">
+        <Icon className="size-3.5" style={{ color }} aria-hidden />
+        <span className="flex-1">{label}</span>
+        <ChevronRight className="size-3.5 text-text-3" aria-hidden />
+      </button>
+      {children}
+    </section>
+  );
 }
 
 export default function Dashboard() {
   const c = useCtx();
   const { s, today, plan, prefs, profile } = c;
   const rec = useMemo(() => recoveryToday(c), [c]);
-  const recs = useMemo(() => dailyRecommendations(c), [c]);
+  // check-in / sleep prompts are already buttons in the recovery block
+  const recs = useMemo(() => dailyRecommendations(c).filter((r) => r.key !== 'checkin' && r.key !== 'sleeplog'), [c]);
   const items = useMemo(() => checklist(c), [c]);
   const intake = useMemo(() => todayIntake(c), [c]);
-  const w = currentWeight(c);
   const adj = useMemo(() => adjustment(c), [c]);
+  const [allRecs, setAllRecs] = useState(false);
+  const [allItems, setAllItems] = useState(false);
+  const w = currentWeight(c);
   const dp = dayPlan(today);
   const checkin = s.checkins.find((x) => x.date === today && x.kind === 'morning');
   const night = s.sleep.find((x) => x.date === today && x.kind === 'main');
   const nm = night ? sleepMetrics(night, c.tz) : null;
-  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: c.tz, hour: '2-digit', hourCycle: 'h23' }).format(c.now));
   const roll = rollingAverage(dailyWeights(s.measurements)).slice(-21);
   const week = sessionsInWeek(s.sessions, weekStart(today));
-  const plannedThisWeek = WEEK_PLAN.filter((d) => d.kind === 'training').length;
-  const doneItems = items.filter((i) => i.done).length;
-  const microKnown = MICRONUTRIENTS.filter((n) => n.ref && (intake.food.completeness[n.key] ?? 0) >= 0.8);
-  const microMet = microKnown.filter((n) => (intake.total[n.key] ?? 0) >= n.ref!.value).length;
   const template = dp.templateId ? s.templates.find((t) => t.id === dp.templateId) : undefined;
   const sessionToday = s.sessions.find((x) => x.date === today && x.status !== 'abandoned');
   const inProgress = s.sessions.find((x) => x.status === 'in_progress');
-  const fatigueSignals = [
-    checkin && checkin.soreness >= 3 && 'Dor muscular alta',
-    checkin && checkin.physicalEnergy <= 2 && 'Energia física baixa',
-    checkin && checkin.stress >= 4 && 'Estresse elevado',
-    checkin && checkin.daytimeSleepiness >= 4 && 'Sonolência',
-    nm && nm.asleepMin < prefs.sleep.durationMinH * 60 - 60 && 'Sono abaixo da meta',
-  ].filter(Boolean) as string[];
+  const microKnown = MICRONUTRIENTS.filter((n) => n.ref && (intake.food.completeness[n.key] ?? 0) >= 0.8);
+  const microMet = microKnown.filter((n) => (intake.total[n.key] ?? 0) >= n.ref!.value).length;
+  const water = s.hydration.filter((h) => h.date === today).reduce((a, h) => a + h.ml, 0);
+  const wt = hydrationTarget(c, today);
+  const supps = s.supplementPlans.filter((p) => p.active);
+  const done = items.filter((i) => i.done).length;
+  const pending = items.filter((i) => !i.done);
   const ringColor = rec.band === 'favorable' ? 'var(--good)' : rec.band === 'moderate' ? 'var(--recovery)' : rec.band === 'reduced' ? 'var(--warn)' : 'var(--crit)';
+  const kcal = intake.total.energy_kcal ?? 0;
+  const shownRecs = allRecs ? recs : recs.slice(0, 3);
+
+  const startWorkout = async () => {
+    if (inProgress) return navigate(`/treino/sessao/${inProgress.id}`);
+    if (!template) return navigate('/treino');
+    const ses = await actions.startSession(template.id, `${template.code} · ${template.name}`, today);
+    navigate(`/treino/sessao/${ses.id}`);
+  };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-28 md:px-8 md:pb-12">
-      <header className="flex items-end justify-between gap-3 pt-5 pb-4 md:pt-8">
-        <div>
-          <p className="text-sm text-text-2 capitalize">{weekdayName(today)}, {fmtDay(today)}</p>
-          <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] md:text-3xl">{greeting(hour)}{profile.name ? `, ${profile.name.split(' ')[0]}` : ''}</h1>
-        </div>
-        <Badge tone={dp.kind === 'training' ? 'accent' : 'recovery'}>{dp.kind === 'training' ? `Treino: ${dp.label}` : dp.label}</Badge>
+    <div className="mx-auto w-full max-w-3xl px-4 pb-24 md:px-8 md:pb-10">
+      <header className="flex items-center justify-between pt-3 pb-3 md:pt-6">
+        <h1 className="text-[21px] font-semibold tracking-[-0.02em] first-letter:uppercase">{weekdayName(today, true)}, {fmtDay(today)}</h1>
+        <span className={cx('rounded-lg px-2 py-0.5 text-xs font-semibold', dp.kind === 'training' ? 'bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] text-accent-ink' : 'bg-surface-2 text-text-2')}>{dp.label}</span>
       </header>
 
-      {/* ── Minha recuperação hoje ── */}
-      <Card tone="recovery" className="mb-4" aria-labelledby="rec-today">
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 id="rec-today" className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.01em]">
-            <Activity className="size-5 text-recovery" aria-hidden /> Minha recuperação hoje
-          </h2>
-          <button onClick={() => navigate('/recuperacao')} className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-sm text-text-2 hover:text-text">
-            Lab <ChevronRight className="size-4" aria-hidden />
-          </button>
-        </div>
-        {rec.painAlert && <div className="mb-4 rounded-xl bg-[color-mix(in_srgb,var(--crit)_14%,transparent)] px-3 py-2.5 text-sm text-crit">{rec.painAlert}</div>}
-        <div className="flex flex-col gap-5 md:flex-row md:items-center">
-          <div className="flex items-center gap-4">
-            <Ring value={rec.score} max={100} size={112} stroke={10} color={ringColor} label={rec.score != null ? `Estimativa de recuperação ${rec.score} de 100` : 'Dados insuficientes'}>
-              {rec.score != null ? (
-                <>
-                  <span className="tabular text-3xl font-semibold tracking-[-0.03em]">{rec.score}</span>
-                  <span className="text-[10px] text-text-3">de 100</span>
-                </>
-              ) : (
-                <span className="px-3 text-[11px] leading-tight text-text-2">Dados insuficientes</span>
-              )}
-            </Ring>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-[15px] font-semibold">{rec.band ? BAND_LABEL[rec.band] : 'Complete os registros'}</span>
-                <ProvenanceBadge kind="estimated" />
-              </div>
-              <p className="mt-1 max-w-xs text-xs text-text-2">Índice heurístico de bem-estar, não clínico. Não representa % de recuperação muscular.</p>
-              {rec.status === 'insufficient' && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {!checkin && <Button size="sm" variant="primary" onClick={() => navigate('/recuperacao/checkin')}>Check-in matinal</Button>}
-                  {!night && <Button size="sm" icon={BedDouble} onClick={() => navigate('/sono/registro')}>Registrar sono</Button>}
-                </div>
-              )}
+      <div className="space-y-3">
+        {/* Recovery */}
+        <Card tone="recovery" className="!p-3" aria-label="Minha recuperação hoje">
+          <div className="flex items-center gap-3">
+            <button onClick={() => navigate('/recuperacao')} aria-label="Abrir Recovery Lab">
+              <Ring value={rec.score} max={100} size={64} stroke={7} color={ringColor} label={rec.score != null ? `Recuperação ${rec.score} de 100` : 'Recuperação: sem dados'}>
+                <span className="tabular text-lg font-semibold">{rec.score ?? '—'}</span>
+              </Ring>
+            </button>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-semibold">{rec.band ? BAND_LABEL[rec.band] : 'Recuperação'}{rec.band && <span className="ml-1 text-[11px] font-normal text-text-3">≈</span>}</p>
+              <dl className="tabular mt-1 grid grid-cols-4 gap-1 text-center">
+                {[
+                  ['Sono', nm ? fmtDurationShort(nm.asleepMin) : '—'],
+                  ['Qualid.', night?.quality ? `${night.quality}/5` : '—'],
+                  ['Energia', checkin ? `${checkin.physicalEnergy}/5` : '—'],
+                  ['Dor', checkin ? `${checkin.soreness}/4` : '—'],
+                ].map(([l, v]) => (
+                  <div key={l}>
+                    <dd className="text-[14px] font-semibold">{v}</dd>
+                    <dt className="text-[10px] text-text-3">{l}</dt>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
-          <div className="grid flex-1 grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
-            <Stat label="Sono" value={nm ? fmtDuration(nm.asleepMin) : '—'} prov={!night ? 'missing' : night.source === 'health_connect' ? 'device' : 'estimated'} sub={nm ? `${nm.bedtimeClock}–${nm.wakeClock}` : 'Não registrado'} />
-            <Stat label="Qualidade" value={night?.quality ? `${night.quality}/5` : '—'} prov={night?.quality ? 'self_reported' : 'missing'} />
-            <Stat label="Energia matinal" value={checkin ? `${checkin.physicalEnergy}/5` : '—'} prov={checkin ? 'self_reported' : 'missing'} />
-            <Stat label="Dor muscular" value={checkin ? `${checkin.soreness}/4` : '—'} prov={checkin ? 'self_reported' : 'missing'} />
-            <Stat label="Prontidão física" value={checkin ? `${checkin.physicalEnergy}/5` : '—'} prov={checkin ? 'self_reported' : 'missing'} />
-            <Stat label="Prontidão mental" value={checkin ? `${checkin.mentalEnergy}/5` : '—'} prov={checkin ? 'self_reported' : 'missing'} />
-            <Stat label="Acordou descansado?" value={checkin ? (checkin.restorative ? 'Sim' : 'Não') : '—'} prov={checkin ? 'self_reported' : 'missing'} />
-            <div className="min-w-0">
-              <div className="text-xs text-text-2">Sinais de fadiga</div>
-              <div className="mt-1 text-sm">{fatigueSignals.length ? fatigueSignals.join(', ') : checkin ? <span className="text-text-2">Nenhum relatado</span> : '—'}</div>
+          {(!checkin || !night) && (
+            <div className="mt-2 flex gap-2">
+              {!checkin && <Button size="sm" variant="primary" full onClick={() => navigate('/recuperacao/checkin')}>Check-in</Button>}
+              {!night && <Button size="sm" full onClick={() => navigate('/sono/registro')}>Sono</Button>}
             </div>
-          </div>
-        </div>
-        {recs.length > 0 && (
-          <div className="mt-5 border-t border-line pt-4">
-            <h3 className="mb-2 text-xs font-semibold tracking-wider text-text-3 uppercase">Prioridades de hoje</h3>
-            <ol className="space-y-1.5 text-sm">
-              {recs.slice(0, 3).map((r, i) => (
-                <li key={r.key} className="flex gap-2">
-                  <span className="tabular text-text-3">{i + 1}.</span>
-                  <button className="text-left hover:underline" onClick={() => r.action && navigate(r.action.route)}>{r.title}</button>
+          )}
+          {rec.painAlert && <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-crit"><TriangleAlert className="size-3.5" />Dor incomum — não treine a região</p>}
+          {recs.length > 0 && (
+            <ul className="mt-2 divide-y divide-line border-t border-line">
+              {shownRecs.map((r) => (
+                <li key={r.key}>
+                  <button onClick={() => r.action && navigate(r.action.route)} className="flex w-full items-center gap-2 py-1.5 text-left text-[13px]">
+                    <span className={cx('size-1.5 shrink-0 rounded-full', r.priority <= 1 ? 'bg-crit' : r.priority <= 4 ? 'bg-warn' : 'bg-text-3')} aria-hidden />
+                    <span className="min-w-0 flex-1 truncate">{r.title}</span>
+                    <ChevronRight className="size-3.5 shrink-0 text-text-3" aria-hidden />
+                  </button>
                 </li>
               ))}
-            </ol>
-          </div>
-        )}
-      </Card>
+              {recs.length > 3 && (
+                <li><button onClick={() => setAllRecs((v) => !v)} className="w-full py-1.5 text-left text-xs text-text-2">{allRecs ? 'Menos' : `+${recs.length - 3}`}</button></li>
+              )}
+            </ul>
+          )}
+        </Card>
 
-      {/* ── Labs quick access ── */}
-      <div className="mb-4 grid grid-cols-2 gap-3">
-        <button onClick={() => navigate('/sono')} className="flex items-center gap-3 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--sleep)_8%,var(--surface))] p-3.5 text-left transition hover:brightness-110">
-          <Moon className="size-6 text-sleep" aria-hidden />
-          <span>
-            <span className="block text-[15px] font-semibold">Sleep Lab</span>
-            <span className="block text-xs text-text-2">Meta {prefs.sleep.durationMinH}–{prefs.sleep.durationMaxH} h · deitar {prefs.sleep.bedtime}</span>
-          </span>
-        </button>
-        <button onClick={() => navigate('/suplementos')} className="flex items-center gap-3 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--fat)_8%,var(--surface))] p-3.5 text-left transition hover:brightness-110">
-          <FlaskConical className="size-6 text-fat" aria-hidden />
-          <span>
-            <span className="block text-[15px] font-semibold">Supplement Lab</span>
-            <span className="block text-xs text-text-2">Evidência e plano</span>
-          </span>
-        </button>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-6">
         {/* Nutrition */}
-        <Card className="md:col-span-4">
-          <CardTitle icon={Utensils} color="var(--carbs)" action={<Button size="sm" variant="ghost" onClick={() => navigate('/nutricao')}>Diário</Button>}>Nutrição de hoje</CardTitle>
+        <Tile icon={Utensils} label="Nutrição" color="var(--carbs)" to="/nutricao">
           {plan ? (
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <Ring value={intake.total.energy_kcal ?? 0} max={plan.kcal} size={120} stroke={10} color="var(--accent)" label={`${Math.round(intake.total.energy_kcal ?? 0)} de ${plan.kcal} kcal`}>
-                <span className="tabular text-2xl font-semibold tracking-[-0.02em]">{fmt(intake.total.energy_kcal ?? 0)}</span>
-                <span className="text-[10px] text-text-3">de {fmt(plan.kcal)} kcal</span>
-              </Ring>
-              <div className="flex-1 space-y-3">
-                <MacroBar label="Proteína" value={intake.total.protein_g ?? 0} target={plan.proteinG} color="var(--protein)" />
-                <MacroBar label="Carboidratos" value={intake.total.carbs_g ?? 0} target={plan.carbsG} color="var(--carbs)" />
-                <MacroBar label="Gorduras" value={intake.total.fat_g ?? 0} target={plan.fatG} color="var(--fat)" />
-              </div>
-            </div>
-          ) : (
-            <Empty icon={Utensils} title="Sem plano ativo" />
-          )}
-          {intake.food.items === 0 && <p className="mt-3 text-xs text-text-3">Nenhum alimento registrado hoje.</p>}
-        </Card>
-
-        {/* Weight */}
-        <Card className="md:col-span-2">
-          <CardTitle icon={ScaleIcon} color="var(--protein)" action={<Button size="sm" variant="ghost" onClick={() => navigate('/corpo')}>Registrar</Button>}>Peso</CardTitle>
-          <div className="flex items-end justify-between gap-2">
-            <Stat label={w.source === 'avg7' ? 'Média 7 dias' : w.source === 'latest' ? 'Última pesagem' : 'Linha de base'} value={fmt(w.kg, 2)} unit="kg" prov="measured" />
-            <Spark values={roll.map((r) => r.avg7 ?? r.kg)} color="var(--protein)" />
-          </div>
-          <div className="mt-3 flex justify-between text-xs text-text-2">
-            <span>Meta: <span className="tabular text-text">{fmt(profile.goalWeightKg, 1)} kg</span></span>
-            <span>{adj.trend ? `${adj.trend.kgPerWeek >= 0 ? '+' : ''}${fmt(adj.trend.kgPerWeek * 1000)} g/sem` : 'Tendência: dados insuficientes'}</span>
-          </div>
-        </Card>
-
-        {/* Workout */}
-        <Card className="md:col-span-3">
-          <CardTitle icon={Dumbbell} color="var(--accent-ink)">Treino de hoje</CardTitle>
-          {template ? (
             <>
-              <p className="text-[15px] font-semibold">{template.code} · {template.name}</p>
-              <p className="text-sm text-text-2">{template.emphasis} · {template.exercises.length} exercícios{prefs.adaptationMode ? ' · modo adaptação' : ''}</p>
-              <div className="mt-3 flex gap-2">
-                {sessionToday?.status === 'completed' ? (
-                  <Badge tone="good">Concluído</Badge>
-                ) : (
-                  <Button variant="primary" size="sm" icon={Zap} onClick={() => navigate(inProgress ? `/treino/sessao/${inProgress.id}` : '/treino')}>{inProgress ? 'Continuar treino' : 'Iniciar treino'}</Button>
-                )}
+              <div className="flex items-baseline justify-between">
+                <span className="tabular text-[18px] font-semibold">{fmt(kcal)}<span className="text-xs font-normal text-text-2">/{fmt(plan.kcal)} kcal</span></span>
+                <span className="text-[11px] text-text-3">{intake.food.items ? `micros ${microMet}/${microKnown.length}` : 'sem registros'}</span>
+              </div>
+              <ProgressBar value={kcal} max={plan.kcal} label="Energia" height={5} />
+              <div className="tabular mt-2 grid grid-cols-3 gap-3 text-[11px]">
+                {([['P', intake.total.protein_g ?? 0, plan.proteinG, 'var(--protein)'], ['C', intake.total.carbs_g ?? 0, plan.carbsG, 'var(--carbs)'], ['G', intake.total.fat_g ?? 0, plan.fatG, 'var(--fat)']] as const).map(([l, v, t, col]) => (
+                  <div key={l}>
+                    <div className="mb-0.5 flex justify-between"><span className="text-text-2">{l}</span><span><b>{Math.round(v)}</b>/{t}</span></div>
+                    <ProgressBar value={v} max={t} color={col} label={`${l}: ${Math.round(v)} de ${t} g`} height={4} />
+                  </div>
+                ))}
               </div>
             </>
-          ) : (
-            <>
-              <p className="text-[15px] font-semibold">{dp.label}</p>
-              <p className="text-sm text-text-2">Dia planejado sem treino de força. Veja o plano de recuperação.</p>
-              <Button size="sm" className="mt-3" onClick={() => navigate('/recuperacao/dia')}>Plano do dia</Button>
-            </>
-          )}
-          <div className="mt-4 flex items-center gap-1.5" aria-label={`${week.length} de ${plannedThisWeek} treinos nesta semana`}>
-            {[1, 2, 3, 4, 5, 6, 0].map((wd) => {
+          ) : <p className="text-sm text-text-2">Sem plano ativo</p>}
+        </Tile>
+
+        <div className="grid grid-cols-2 gap-3">
+          {/* Workout */}
+          <Tile icon={Dumbbell} label="Treino" color="var(--accent-ink)" to="/treino">
+            <p className="truncate text-[15px] font-semibold">{template ? template.code : dp.label}</p>
+            <div className="mt-1.5 flex gap-1" aria-label={`${week.length} treinos nesta semana`}>
+              {[1, 2, 3, 4, 5, 6, 0].map((wd) => {
                 const d = WEEK_PLAN.find((x) => x.weekday === wd)!;
-                const done = d.kind === 'training' && week.some((x) => x.templateId === d.templateId);
-                return (
-                  <span key={wd} title={d.label} className={cx('flex h-8 flex-1 items-center justify-center rounded-lg text-[10px] font-semibold', done ? 'bg-accent text-on-accent' : d.kind === 'training' ? 'bg-surface-3 text-text-2' : 'bg-surface-2 text-text-3')}>
-                    {d.kind === 'training' ? d.label.replace('Upper ', 'U').replace('Lower ', 'L') : '·'}
-                  </span>
-                );
+                const ok = d.kind === 'training' && week.some((x) => x.templateId === d.templateId);
+                return <span key={wd} className={cx('h-1.5 flex-1 rounded-full', ok ? 'bg-accent' : d.kind === 'training' ? 'bg-surface-3' : 'bg-bg-2')} />;
               })}
-          </div>
-          <p className="mt-2 text-xs text-text-3"><CalendarCheck className="mr-1 inline size-3.5" aria-hidden />{week.length} de {plannedThisWeek} treinos nesta semana</p>
-        </Card>
+            </div>
+            {template && (sessionToday?.status === 'completed'
+              ? <p className="mt-2 flex items-center gap-1 text-xs font-semibold text-good"><Check className="size-3.5" />Feito</p>
+              : <Button size="sm" variant="primary" full className="mt-2" onClick={startWorkout}>{inProgress ? 'Continuar' : 'Iniciar'}</Button>)}
+          </Tile>
 
-        {/* Hydration */}
-        <Card className="md:col-span-3">
-          <WaterQuick />
-        </Card>
+          {/* Weight */}
+          <Tile icon={ScaleIcon} label="Peso" color="var(--protein)" to="/corpo">
+            <p className="tabular text-[18px] font-semibold">{fmt(w.kg, 1)}<span className="text-xs font-normal text-text-2"> kg</span></p>
+            <p className="tabular text-[11px] text-text-3">{adj.trend ? `${adj.trend.kgPerWeek >= 0 ? '+' : ''}${fmt(adj.trend.kgPerWeek * 1000)} g/sem` : `meta ${fmt(profile.goalWeightKg)} kg`}</p>
+            <div className="mt-1"><Spark values={roll.map((r) => r.avg7 ?? r.kg)} color="var(--protein)" width={120} height={22} /></div>
+          </Tile>
+
+          {/* Water */}
+          <Tile icon={Droplets} label="Água" color="var(--info)" to="/hidratacao">
+            <p className="tabular text-[15px] font-semibold">{fmt(water / 1000, 1)}<span className="text-xs font-normal text-text-2">/{fmt(wt.min / 1000, 1)} L</span></p>
+            <ProgressBar value={water} max={wt.min} color="var(--info)" label="Água" height={4} showOver={false} />
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
+              {[250, 500].map((ml) => <Button key={ml} size="sm" onClick={async () => { await actions.addWater(ml, today); toast(`+${ml} ml`); }}>+{ml}</Button>)}
+            </div>
+          </Tile>
+
+          {/* Sleep */}
+          <Tile icon={Moon} label="Sono" color="var(--sleep)" to="/sono">
+            <p className="tabular text-[15px] font-semibold">{nm ? fmtDurationShort(nm.asleepMin) : '—'}</p>
+            <p className="tabular text-[11px] text-text-3">{nm ? `${nm.bedtimeClock}–${nm.wakeClock}` : 'sem registro'}</p>
+            <p className="tabular mt-1.5 text-[11px] text-text-2">Deitar {prefs.sleep.bedtime} · café ≤{prefs.sleep.caffeineCutoff}</p>
+          </Tile>
+        </div>
 
         {/* Supplements */}
-        <Card className="md:col-span-3">
-          <CardTitle icon={FlaskConical} color="var(--fat)" action={<Button size="sm" variant="ghost" onClick={() => navigate('/suplementos')}>Lab</Button>}>Suplementação de hoje</CardTitle>
-          <SupplementToday />
-        </Card>
-
-        {/* Micronutrients */}
-        <Card className="md:col-span-3">
-          <CardTitle icon={Microscope} color="var(--recovery)" action={<Button size="sm" variant="ghost" onClick={() => navigate('/nutricao/micros')}>Mapa</Button>}>Micronutrientes</CardTitle>
-          {intake.food.items === 0 ? (
-            <p className="text-sm text-text-2">Registre alimentos para estimar micronutrientes.</p>
-          ) : (
-            <>
-              <p className="text-sm"><span className="tabular text-2xl font-semibold">{microMet}</span><span className="text-text-2"> de {microKnown.length} com dados suficientes atingiram a referência hoje</span></p>
-              <p className="mt-1 text-xs text-text-3">{MICRONUTRIENTS.length - microKnown.length} nutrientes sem dados suficientes (não contados como zero).</p>
-            </>
-          )}
-        </Card>
+        {supps.length > 0 && (
+          <Tile icon={FlaskConical} label="Suplementos" color="var(--fat)" to="/suplementos">
+            <div className="flex flex-wrap gap-2">
+              {supps.flatMap((p) => (p.times.length ? p.times : ['']).map((_, slot) => {
+                const id = intakeId(p.id, today, slot);
+                const taken = s.supplementIntakes.some((i) => i.id === id);
+                return (
+                  <button
+                    key={id}
+                    onClick={() => (taken ? actions.undoIntake(id) : actions.registerIntake(p, today, slot))}
+                    aria-pressed={taken}
+                    className={cx('inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium', taken ? 'bg-[color-mix(in_srgb,var(--good)_16%,transparent)] text-good' : 'bg-surface-2 text-text')}
+                  >
+                    {taken && <Check className="size-3.5" aria-hidden />}
+                    {p.name.split(' ')[0]} {fmt(p.dose, 1)} {p.doseUnit}
+                  </button>
+                );
+              }))}
+            </div>
+          </Tile>
+        )}
 
         {/* Checklist */}
-        <Card className="md:col-span-3">
-          <CardTitle icon={ListChecks} hint={`${doneItems} de ${items.length} concluídos`}>Checklist do dia</CardTitle>
-          <Checklist items={items} date={today} compact />
-        </Card>
-
-        {/* Recommendations */}
-        <Card className="md:col-span-3">
-          <CardTitle icon={Sparkles} color="var(--accent-ink)" hint="Regras determinísticas e explicáveis">Recomendações</CardTitle>
-          {recs.length ? <div className="space-y-2.5">{recs.slice(0, 6).map((r) => <RecCard key={r.key} r={r} today={today} />)}</div> : <Empty icon={Sparkles} title="Nada pendente">Sem recomendações com os dados atuais.</Empty>}
+        <Card className="!p-3">
+          <button onClick={() => setAllItems((v) => !v)} className="flex w-full items-center gap-2 text-left">
+            <span className="text-[12px] font-medium text-text-2">Checklist</span>
+            <span className="tabular ml-auto text-xs font-semibold">{done}/{items.length}</span>
+            <ChevronRight className={cx('size-3.5 text-text-3 transition', allItems && 'rotate-90')} aria-hidden />
+          </button>
+          <div className="mt-1.5"><ProgressBar value={done} max={items.length} label="Checklist" height={4} showOver={false} /></div>
+          <div className="mt-1"><Checklist items={allItems ? items : pending.slice(0, 4)} date={today} compact /></div>
+          {!allItems && pending.length > 4 && <button onClick={() => setAllItems(true)} className="text-xs text-text-2">+{pending.length - 4}</button>}
         </Card>
       </div>
     </div>

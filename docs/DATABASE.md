@@ -35,6 +35,7 @@ IndexedDB: object store `records` com chave `[collection, id]` + índice `by_col
 |---|---|
 | 1 | Dados iniciais: perfil (63,90 kg / 174 cm / 25 a), preferências, plano nutricional inicial, **uma** pesagem de linha de base (data de instalação — sem histórico fabricado), 4 treinos, plano de creatina 3 g/dia, lembretes desativados |
 | 2 | Catálogo verificado de suplementos (não sobrescreve produtos editados) |
+| 4 | Horário de sono 23:30–07:30 (cafeína até 15:30, rotina a partir de 22:00, silêncio 23:30–07:30, café da manhã 08:00). Só altera valores ainda iguais ao padrão anterior |
 | 3 | Demais marcas do catálogo (DUX, Integralmédica, Nutrify, Essential Nutrition, Vitafor, Optimum Nutrition) — mesma regra: só insere ids ausentes |
 
 ## Coleções

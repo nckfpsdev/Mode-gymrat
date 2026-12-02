@@ -18,3 +18,13 @@ describe('time zone handling (America/Fortaleza, UTC−3)', () => {
     expect(weekStart('2026-12-06')).toBe('2026-11-30'); // Sunday → Monday
   });
 });
+
+describe('fmtDurationShort', () => {
+  it('formats compact durations', async () => {
+    const { fmtDurationShort } = await import('../time');
+    expect(fmtDurationShort(465)).toBe('7h45');
+    expect(fmtDurationShort(420)).toBe('7h');
+    expect(fmtDurationShort(45)).toBe('45min');
+    expect(fmtDurationShort(485)).toBe('8h05');
+  });
+});

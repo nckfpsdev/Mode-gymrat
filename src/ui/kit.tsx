@@ -14,20 +14,20 @@ export function Page({ title, subtitle, actions, children, back }: { title: stri
     document.title = `${title} · Hypertrophy OS`;
   }, [title]);
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-28 md:px-8 md:pb-12">
-      <header className="flex items-end justify-between gap-3 pt-5 pb-4 md:pt-8">
+    <div className="mx-auto w-full max-w-5xl px-4 pb-24 md:px-8 md:pb-10">
+      <header className="flex items-center justify-between gap-3 pt-3 pb-3 md:pt-6">
         <div className="min-w-0">
           {back && (
-            <button onClick={() => navigate(back)} className="mb-1 -ml-1 inline-flex items-center gap-1 rounded-lg px-1 py-1 text-sm text-text-2 hover:text-text">
+            <button onClick={() => navigate(back)} className="-ml-1 inline-flex items-center gap-0.5 rounded-lg py-0.5 pr-1 text-xs text-text-2 hover:text-text">
               <ChevronRight className="size-4 rotate-180" aria-hidden /> Voltar
             </button>
           )}
-          <h1 className="truncate text-[26px] leading-tight font-semibold tracking-[-0.02em] md:text-3xl">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-text-2">{subtitle}</p>}
+          <h1 className="truncate text-[21px] leading-tight font-semibold tracking-[-0.02em] md:text-2xl">{title}</h1>
+          {subtitle && <p className="mt-0.5 truncate text-xs text-text-2">{subtitle}</p>}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </header>
-      <div className="space-y-4">{children}</div>
+      <div className="space-y-3">{children}</div>
     </div>
   );
 }
@@ -42,7 +42,7 @@ export function Card({ children, className, as: As = 'section', tone, ...rest }:
     crit: 'bg-[color-mix(in_srgb,var(--crit)_10%,var(--surface))] ring-1 ring-inset ring-[color-mix(in_srgb,var(--crit)_40%,transparent)]',
   }[tone ?? 'default'];
   return (
-    <As className={cx('rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-[var(--shadow-card)] md:p-5', toneCls, className)} {...rest}>
+    <As className={cx('rounded-2xl border border-line bg-surface p-3.5 md:p-4', toneCls, className)} {...rest}>
       {children}
     </As>
   );
@@ -50,13 +50,13 @@ export function Card({ children, className, as: As = 'section', tone, ...rest }:
 
 export function CardTitle({ icon: Icon, children, action, hint, color }: { icon?: LucideIcon; children: ReactNode; action?: ReactNode; hint?: ReactNode; color?: string }) {
   return (
-    <div className="mb-3 flex items-start justify-between gap-3">
+    <div className="mb-2 flex items-center justify-between gap-2">
       <div className="min-w-0">
-        <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em]">
-          {Icon && <Icon className="size-[18px] shrink-0" style={{ color: color ?? 'var(--text-2)' }} aria-hidden />}
+        <h2 className="flex items-center gap-1.5 text-[14px] font-semibold">
+          {Icon && <Icon className="size-4 shrink-0" style={{ color: color ?? 'var(--text-2)' }} aria-hidden />}
           <span className="truncate">{children}</span>
         </h2>
-        {hint && <p className="mt-0.5 text-xs text-text-3">{hint}</p>}
+        {hint && <p className="text-[11px] text-text-3">{hint}</p>}
       </div>
       {action}
     </div>
@@ -64,7 +64,7 @@ export function CardTitle({ icon: Icon, children, action, hint, color }: { icon?
 }
 
 export function Grid({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx('grid gap-4 md:grid-cols-2', className)}>{children}</div>;
+  return <div className={cx('grid gap-3 md:grid-cols-2', className)}>{children}</div>;
 }
 
 export function SectionLabel({ children }: { children: ReactNode }) {
@@ -82,7 +82,7 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button({ 
     ghost: 'text-text-2 hover:text-text hover:bg-surface-2',
     danger: 'bg-[color-mix(in_srgb,var(--crit)_14%,transparent)] text-crit hover:bg-[color-mix(in_srgb,var(--crit)_22%,transparent)]',
   }[variant];
-  const s = { sm: 'h-9 px-3 text-[13px] gap-1.5 rounded-xl', md: 'h-11 px-4 text-sm gap-2 rounded-xl', lg: 'h-12 px-5 text-[15px] gap-2 rounded-2xl' }[size];
+  const s = { sm: 'h-9 px-3 text-[13px] gap-1 rounded-lg', md: 'h-10 px-3.5 text-sm gap-1.5 rounded-xl', lg: 'h-11 px-4 text-[15px] gap-2 rounded-xl' }[size];
   return (
     <button
       ref={ref}
@@ -93,7 +93,7 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button({ 
       }}
       {...rest}
     >
-      {Icon && <Icon className={size === 'sm' ? 'size-4' : 'size-[18px]'} aria-hidden />}
+      {Icon && <Icon className={size === 'sm' ? 'size-3.5' : 'size-4'} aria-hidden />}
       {children}
     </button>
   );
@@ -104,7 +104,7 @@ export function IconButton({ icon: Icon, label, onClick, className, ...rest }: {
     <button
       aria-label={label}
       title={label}
-      className={cx('inline-flex size-11 items-center justify-center rounded-xl text-text-2 transition hover:bg-surface-2 hover:text-text active:scale-95', className)}
+      className={cx('inline-flex size-10 items-center justify-center rounded-xl text-text-2 transition hover:bg-surface-2 hover:text-text active:scale-95', className)}
       onClick={(e) => {
         tap();
         onClick?.(e);
@@ -118,14 +118,14 @@ export function IconButton({ icon: Icon, label, onClick, className, ...rest }: {
 
 export function LinkRow({ icon: Icon, title, subtitle, to, right, color }: { icon?: LucideIcon; title: ReactNode; subtitle?: ReactNode; to: string; right?: ReactNode; color?: string }) {
   return (
-    <button onClick={() => { tap(); navigate(to); }} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-surface-2">
+    <button onClick={() => { tap(); navigate(to); }} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition hover:bg-surface-2">
       {Icon && (
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-2" style={{ color: color ?? 'var(--text-2)' }}>
-          <Icon className="size-5" aria-hidden />
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-2" style={{ color: color ?? 'var(--text-2)' }}>
+          <Icon className="size-4" aria-hidden />
         </span>
       )}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-medium">{title}</span>
+        <span className="block truncate text-[14px] font-medium">{title}</span>
         {subtitle && <span className="block truncate text-xs text-text-2">{subtitle}</span>}
       </span>
       {right}
@@ -145,10 +145,13 @@ const PROV: Record<Provenance | 'missing', { label: string; cls: string; title: 
 };
 
 export function ProvenanceBadge({ kind }: { kind: Provenance | 'missing' }) {
+  // Measured / self-reported are the default reading; missing is shown as "—".
+  // Only estimates (≈) and device data (⌚) get a subtle marker.
+  if (kind !== 'estimated' && kind !== 'device') return null;
   const p = PROV[kind];
   return (
-    <span title={p.title} className={cx('inline-flex h-5 items-center rounded-md px-1.5 text-[10.5px] font-semibold tracking-wide uppercase', p.cls)}>
-      {p.label}
+    <span title={p.title} aria-label={p.label} className="text-[11px] leading-none text-text-3">
+      {kind === 'estimated' ? '≈' : '⌚'}
     </span>
   );
 }
@@ -170,15 +173,15 @@ export function Badge({ children, tone = 'neutral', className }: { children: Rea
 export function Stat({ label, value, unit, sub, prov, className }: { label: ReactNode; value: ReactNode; unit?: string; sub?: ReactNode; prov?: Provenance | 'missing'; className?: string }) {
   return (
     <div className={cx('min-w-0', className)}>
-      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-text-2">
-        <span>{label}</span>
+      <div className="flex items-center gap-1 text-[11px] text-text-2">
+        <span className="truncate">{label}</span>
         {prov && <ProvenanceBadge kind={prov} />}
       </div>
-      <div className="mt-1 flex items-baseline gap-1">
-        <span className="tabular text-[22px] leading-none font-semibold tracking-[-0.02em]">{value}</span>
+      <div className="mt-0.5 flex items-baseline gap-1">
+        <span className="tabular text-[18px] leading-tight font-semibold tracking-[-0.02em]">{value}</span>
         {unit && <span className="text-xs text-text-2">{unit}</span>}
       </div>
-      {sub && <div className="mt-1 text-xs text-text-3">{sub}</div>}
+      {sub && <div className="truncate text-[11px] text-text-3">{sub}</div>}
     </div>
   );
 }
@@ -231,29 +234,27 @@ export function Ring({ value, max, size = 88, stroke = 8, color = 'var(--accent)
 }
 
 export function MacroBar({ label, value, target, color, unit = 'g' }: { label: string; value: number; target: number; color: string; unit?: string }) {
-  const remaining = target - value;
   return (
     <div>
-      <div className="mb-1.5 flex items-baseline justify-between text-sm">
-        <span className="flex items-center gap-2 font-medium">
-          <span className="size-2.5 rounded-full" style={{ background: color }} aria-hidden />
+      <div className="mb-1 flex items-baseline justify-between text-[13px]">
+        <span className="flex items-center gap-1.5">
+          <span className="size-2 rounded-full" style={{ background: color }} aria-hidden />
           {label}
         </span>
         <span className="tabular text-text-2">
-          <span className="font-semibold text-text">{Math.round(value)}</span> / {Math.round(target)} {unit}
+          <span className="font-semibold text-text">{Math.round(value)}</span>/{Math.round(target)} {unit}
         </span>
       </div>
-      <ProgressBar value={value} max={target} color={color} label={`${label}: ${Math.round(value)} de ${Math.round(target)} ${unit}`} />
-      <div className="mt-1 text-xs text-text-3">{remaining > 0 ? `Faltam ${Math.round(remaining)} ${unit}` : remaining < -target * 0.1 ? `${Math.round(-remaining)} ${unit} acima da meta` : 'Meta atingida'}</div>
+      <ProgressBar value={value} max={target} color={color} label={`${label}: ${Math.round(value)} de ${Math.round(target)} ${unit}`} height={5} />
     </div>
   );
 }
 
 export function Empty({ icon: Icon, title, children, action }: { icon: LucideIcon; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center px-4 py-8 text-center">
-      <span className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-surface-2 text-text-3">
-        <Icon className="size-6" aria-hidden />
+    <div className="flex flex-col items-center px-4 py-5 text-center">
+      <span className="mb-2 flex size-9 items-center justify-center rounded-xl bg-surface-2 text-text-3">
+        <Icon className="size-4" aria-hidden />
       </span>
       <p className="font-medium">{title}</p>
       {children && <div className="mt-1 max-w-sm text-sm text-text-2">{children}</div>}
@@ -265,7 +266,7 @@ export function Empty({ icon: Icon, title, children, action }: { icon: LucideIco
 export function Note({ children, tone = 'info', icon: Icon = Info }: { children: ReactNode; tone?: 'info' | 'warn' | 'crit'; icon?: LucideIcon }) {
   const c = { info: 'text-text-2 bg-surface-2', warn: 'text-warn bg-[color-mix(in_srgb,var(--warn)_10%,transparent)]', crit: 'text-crit bg-[color-mix(in_srgb,var(--crit)_10%,transparent)]' }[tone];
   return (
-    <div className={cx('flex gap-2.5 rounded-xl px-3 py-2.5 text-[13px] leading-relaxed', c)}>
+    <div className={cx('flex gap-2 rounded-xl px-3 py-2 text-xs leading-snug', c)}>
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
       <div className="min-w-0">{children}</div>
     </div>
@@ -293,7 +294,7 @@ export function Disclosure({ summary, children, defaultOpen }: { summary: ReactN
 export function Field({ label, hint, children, error }: { label: ReactNode; hint?: ReactNode; children: ReactNode; error?: string }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[13px] font-medium text-text-2">{label}</span>
+      <span className="mb-1 block text-xs font-medium text-text-2">{label}</span>
       {children}
       {hint && !error && <span className="mt-1 block text-xs text-text-3">{hint}</span>}
       {error && <span className="mt-1 block text-xs text-crit">{error}</span>}
@@ -301,7 +302,7 @@ export function Field({ label, hint, children, error }: { label: ReactNode; hint
   );
 }
 
-export const inputCls = 'h-11 w-full rounded-xl border border-line bg-bg-2 px-3 text-[15px] text-text placeholder:text-text-3 focus:border-[var(--accent-ink)] focus:outline-none';
+export const inputCls = 'h-10 w-full rounded-xl border border-line bg-bg-2 px-3 text-[15px] text-text placeholder:text-text-3 focus:border-[var(--accent-ink)] focus:outline-none';
 
 export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function TextInput({ className, ...p }, ref) {
   return <input ref={ref} className={cx(inputCls, className)} {...p} />;
@@ -368,7 +369,7 @@ export function Segmented<T extends string>({ value, onChange, options, label, s
               tap();
               onChange(o.value);
             }}
-            className={cx('relative flex-1 rounded-lg px-2 font-medium transition', size === 'sm' ? 'h-8 text-xs' : 'h-9 text-[13px]', active ? 'text-text' : 'text-text-2 hover:text-text')}
+            className={cx('relative flex-1 rounded-lg px-2 font-medium transition', size === 'sm' ? 'h-7 text-xs' : 'h-8 text-[13px]', active ? 'text-text' : 'text-text-2 hover:text-text')}
           >
             {active && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-lg bg-surface-3 shadow-sm" transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }} />}
             <span className="relative">{o.label}</span>
@@ -384,7 +385,7 @@ export function Scale({ value, onChange, min = 1, max = 5, low, high, label }: {
   const opts = Array.from({ length: max - min + 1 }, (_, i) => min + i);
   return (
     <fieldset>
-      <legend className="mb-2 text-[14px] font-medium">{label}</legend>
+      <legend className="mb-1.5 text-[13px] font-medium">{label}</legend>
       <div className="flex gap-1.5" role="radiogroup" aria-label={label}>
         {opts.map((o) => (
           <button
@@ -395,7 +396,7 @@ export function Scale({ value, onChange, min = 1, max = 5, low, high, label }: {
               tap();
               onChange(o);
             }}
-            className={cx('tabular h-11 flex-1 rounded-xl border text-[15px] font-semibold transition active:scale-95', value === o ? 'border-transparent bg-accent text-on-accent' : 'border-line bg-bg-2 text-text-2 hover:text-text')}
+            className={cx('tabular h-10 flex-1 rounded-xl border text-[15px] font-semibold transition active:scale-95', value === o ? 'border-transparent bg-accent text-on-accent' : 'border-line bg-bg-2 text-text-2 hover:text-text')}
           >
             {o}
           </button>
@@ -411,9 +412,9 @@ export function Scale({ value, onChange, min = 1, max = 5, low, high, label }: {
 
 export function Toggle({ checked, onChange, label, description, ariaLabel }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; description?: ReactNode; ariaLabel?: string }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 py-2">
+    <label className="flex cursor-pointer items-center justify-between gap-4 py-1.5">
       <span className="min-w-0">
-        <span className="block text-[15px]">{label}</span>
+        <span className="block text-[14px]">{label}</span>
         {description && <span className="block text-xs text-text-2">{description}</span>}
       </span>
       <button
@@ -495,7 +496,7 @@ export function Toaster() {
   const [items, setItems] = useState<ToastMsg[]>([]);
   useEffect(() => {
     const l = (t: ToastMsg) => {
-      setItems((x) => [...x, t]);
+      setItems([t]); // one toast at a time
       setTimeout(() => setItems((x) => x.filter((i) => i.id !== t.id)), t.action ? 5000 : 2800);
     };
     toastListeners.add(l);
@@ -531,7 +532,7 @@ export function Pill({ active, onClick, children }: { active: boolean; onClick: 
         onClick();
       }}
       aria-pressed={active}
-      className={cx('h-9 shrink-0 rounded-full border px-3.5 text-[13px] font-medium transition', active ? 'border-transparent bg-text text-bg' : 'border-line bg-surface text-text-2 hover:text-text')}
+      className={cx('h-8 shrink-0 rounded-full border px-3 text-[13px] font-medium transition', active ? 'border-transparent bg-text text-bg' : 'border-line bg-surface text-text-2 hover:text-text')}
     >
       {children}
     </button>

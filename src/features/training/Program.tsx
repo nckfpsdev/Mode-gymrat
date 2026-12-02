@@ -5,7 +5,7 @@ import { store } from '@/state/store';
 import { DEFAULT_VOLUME_TARGETS, EXERCISES, VOLUME_GROUPS, defaultTemplates, exerciseById, plannedWeeklyVolume } from '@/domain/training';
 import type { PlannedExercise, WorkoutTemplate } from '@/domain/schemas';
 import { actions } from '@/state/actions';
-import { Button, Card, CardTitle, IconButton, Note, NumberInput, Page, Segmented, Select, Sheet, cx, toast } from '@/ui/kit';
+import { Button, Card, CardTitle, IconButton, NumberInput, Page, Segmented, Select, Sheet, cx, toast } from '@/ui/kit';
 
 export default function Program() {
   const c = useCtx();
@@ -18,7 +18,7 @@ export default function Program() {
   const upd = (i: number, patch: Partial<PlannedExercise>) => t && save({ ...t, exercises: t.exercises.map((e, j) => (j === i ? { ...e, ...patch } : e)) });
 
   return (
-    <Page title="Programa" subtitle="Valores pós-adaptação. O modo adaptação reduz automaticamente na execução." back="/treino">
+    <Page title="Programa" back="/treino">
       <Segmented label="Sessão" value={tid} onChange={setTid} options={[...c.s.templates].sort((a, b) => a.order - b.order).map((x) => ({ value: x.id, label: x.code }))} />
       {t && (
         <Card className="!p-0">
@@ -46,7 +46,7 @@ export default function Program() {
         </Card>
       )}
       <Card>
-        <CardTitle hint="Séries diretas planejadas por semana (pós-adaptação) vs. metas">Verificação de volume</CardTitle>
+        <CardTitle>Verificação de volume</CardTitle>
         <ul className="tabular grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
           {Object.entries(VOLUME_GROUPS).map(([g, info]) => {
             const v = vol[g].direct;
@@ -68,7 +68,6 @@ export default function Program() {
             </div>
           ))}
         </div>
-        <Note>As metas são para depois da adaptação, não volumes obrigatórios de início.</Note>
       </Card>
       <Button variant="ghost" icon={RotateCcw} onClick={async () => { if (confirm('Restaurar os 4 treinos originais? Seu histórico não é alterado.')) { await store.upsertMany('templates', defaultTemplates()); toast('Programa restaurado'); } }}>Restaurar programa padrão</Button>
       <Sheet open={adding} onClose={() => setAdding(false)} title="Adicionar exercício">

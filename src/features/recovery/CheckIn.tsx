@@ -18,18 +18,18 @@ function CheckInForm({ kind, setKind, existing }: { kind: 'morning' | 'evening';
   const set = <K extends keyof RecoveryCheckIn>(k: K) => (x: RecoveryCheckIn[K]) => setV((p) => ({ ...p, [k]: x }));
   const ready = v.rested && v.physicalEnergy && v.mentalEnergy && v.stress && v.motivation && v.daytimeSleepiness;
   return (
-    <Page title="Check-in de recuperação" subtitle="Menos de 1 minuto · autorrelato" back="/recuperacao">
+    <Page title="Check-in de recuperação" back="/recuperacao">
       <Segmented label="Momento" value={kind} onChange={setKind} options={[{ value: 'morning', label: 'Matinal' }, { value: 'evening', label: 'Noturno (opcional)' }]} />
-      <Card className="space-y-5">
+      <Card className="space-y-4">
         <Scale label={kind === 'morning' ? 'Quão descansado você acordou?' : 'Quão descansado você se sente agora?'} value={v.rested} onChange={set('rested')} low="nada" high="totalmente" />
         <Toggle checked={v.restorative ?? true} onChange={set('restorative')} label={kind === 'morning' ? 'O sono pareceu reparador?' : 'O dia foi restaurador?'} />
         <Scale label="Energia física" value={v.physicalEnergy} onChange={set('physicalEnergy')} low="muito baixa" high="muito alta" />
         <Scale label="Energia mental" value={v.mentalEnergy} onChange={set('mentalEnergy')} low="muito baixa" high="muito alta" />
         <Scale label="Estresse" value={v.stress} onChange={set('stress')} low="nenhum" high="muito alto" />
         <Scale label="Dor muscular geral" min={0} max={4} value={v.soreness} onChange={set('soreness')} low="nenhuma" high="intensa" />
-        <div>
-          <p className="mb-2 text-[14px] font-medium">Dor por músculo (opcional)</p>
-          <div className="grid grid-cols-2 gap-2">
+        <details open={Object.values(v.muscleSoreness ?? {}).some(Boolean)}>
+          <summary className="cursor-pointer text-[13px] font-medium text-text-2">Dor por músculo</summary>
+          <div className="mt-2 grid grid-cols-2 gap-2">
             {MUSCLE_KEYS.map((m) => {
               const val = v.muscleSoreness?.[m] ?? 0;
               return (
@@ -40,7 +40,7 @@ function CheckInForm({ kind, setKind, existing }: { kind: 'morning' | 'evening';
               );
             })}
           </div>
-        </div>
+        </details>
         <Scale label="Desconforto articular" min={0} max={3} value={v.jointDiscomfort} onChange={set('jointDiscomfort')} low="nenhum" high="alto" />
         <Toggle checked={v.unusualPain ?? false} onChange={set('unusualPain')} label="Dor incomum (aguda, articular, pontual)" description="Diferente da dor muscular tardia típica." />
         {v.unusualPain && (

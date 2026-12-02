@@ -36,7 +36,6 @@ export default function Nutrition() {
   return (
     <Page
       title="Nutrição"
-      subtitle="Diário alimentar com dados da TACO e rótulos verificados"
       actions={<IconButton icon={CalendarRange} label="Planejamento de refeições" onClick={() => navigate('/nutricao/plano')} />}
     >
       <div className="flex items-center justify-between rounded-2xl border border-line bg-surface px-2 py-1.5">
@@ -78,7 +77,7 @@ export default function Nutrition() {
         const t = d.byMeal[m.id];
         return (
           <Card key={m.id} className="!p-0">
-            <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2">
+            <div className="flex items-center justify-between gap-2 py-1 pr-1 pl-3.5">
               <div>
                 <h2 className="text-[15px] font-semibold">{m.label}</h2>
                 <p className="tabular text-xs text-text-2">{m.time}{t ? ` · ${fmt(t.values.energy_kcal ?? 0)} kcal · ${fmt(t.values.protein_g ?? 0)} g P` : ''}</p>
@@ -93,7 +92,7 @@ export default function Nutrition() {
                     toast(n ? `${n} item(ns) copiados de ontem` : 'Nada registrado nesta refeição ontem', n ? 'good' : 'info');
                   }}
                 />
-                <Button size="sm" icon={Plus} onClick={() => setPicker(m.id)}>Adicionar</Button>
+                <IconButton icon={Plus} label={`Adicionar em ${m.label}`} onClick={() => setPicker(m.id)} className="text-accent-ink" />
               </div>
             </div>
             {ml.length > 0 && (
@@ -123,7 +122,7 @@ export default function Nutrition() {
       })}
 
       <Card>
-        <CardTitle icon={CalendarDays} hint="Dias sem registro não entram na média (não contam como zero)">Últimos 7 dias</CardTitle>
+        <CardTitle icon={CalendarDays}>Últimos 7 dias</CardTitle>
         <div className="mb-3 grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div><p className="text-xs text-text-2">Energia média (7d)</p><p className="tabular text-xl font-semibold">{fmt(avg('kcal'))} <span className="text-xs font-normal text-text-2">kcal</span></p></div>
           <div><p className="text-xs text-text-2">Proteína média (7d)</p><p className="tabular text-xl font-semibold">{fmt(avg('protein'))} <span className="text-xs font-normal text-text-2">g</span></p></div>
@@ -149,10 +148,10 @@ export default function Nutrition() {
       </Card>
 
       <Card className="!p-2">
-        <LinkRow icon={Microscope} color="var(--recovery)" title="Micronutrientes e Mapa nutricional" subtitle="Vitaminas, minerais e lacunas recorrentes" to="/nutricao/micros" />
-        <LinkRow icon={Sparkles} color="var(--accent-ink)" title="Nutrição Adaptativa" subtitle="Metas, tendências e propostas de ajuste" to="/nutricao/adaptativa" />
-        <LinkRow icon={Apple} color="var(--carbs)" title="Meus alimentos, receitas e refeições" subtitle="Cadastros manuais, rótulos e receitas" to="/nutricao/alimentos" />
-        <LinkRow icon={CalendarRange} color="var(--protein)" title="Planejamento de refeições" subtitle="Estrutura do dia e exemplo calculado com a TACO" to="/nutricao/plano" />
+        <LinkRow icon={Microscope} color="var(--recovery)" title="Micronutrientes e Mapa nutricional" to="/nutricao/micros" />
+        <LinkRow icon={Sparkles} color="var(--accent-ink)" title="Nutrição Adaptativa" to="/nutricao/adaptativa" />
+        <LinkRow icon={Apple} color="var(--carbs)" title="Meus alimentos, receitas e refeições" to="/nutricao/alimentos" />
+        <LinkRow icon={CalendarRange} color="var(--protein)" title="Planejamento de refeições" to="/nutricao/plano" />
       </Card>
 
       {picker && <FoodPicker open={!!picker} onClose={() => setPicker(null)} date={date} mealId={picker} />}

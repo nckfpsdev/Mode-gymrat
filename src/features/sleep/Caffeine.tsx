@@ -53,7 +53,7 @@ export default function Caffeine() {
         <p className="mt-2 text-xs text-text-3">Valores das opções rápidas são estimativas típicas e variam muito. Para valor exato, use o rótulo (entrada manual é marcada como verificada). Suplementos com cafeína registrados no Supplement Lab entram aqui automaticamente.</p>
       </Card>
       <Card>
-        <CardTitle hint="Modelo educativo de eliminação — NÃO é medição de concentração no sangue">Curva estimada de hoje</CardTitle>
+        <CardTitle>Curva estimada de hoje</CardTitle>
         <div className="mb-3 flex items-center gap-3 text-sm">
           <label htmlFor="hl" className="text-text-2">Meia-vida</label>
           <input id="hl" type="range" min={3} max={7} step={0.5} value={hl} onChange={(e) => setHl(Number(e.target.value))} className="flex-1 accent-[var(--accent)]" />
@@ -64,7 +64,6 @@ export default function Caffeine() {
         ) : <p className="text-sm text-text-2">Nenhuma cafeína registrada hoje.</p>}
         <p className="tabular mt-2 text-sm">Total hoje: <b>{fmt(a.totalMg)} mg</b> · na hora de dormir: <b>~{fmt(a.atBedtimeMg)} mg</b>{a.hoursBeforeBedLast != null ? ` · última dose ${fmt(a.hoursBeforeBedLast, 1)} h antes de deitar` : ''}</p>
         {a.warning && <Note tone="warn">{a.warning}</Note>}
-        <Note>A meia-vida da cafeína em adultos costuma ficar entre 3 e 7 h e varia com genética, tabagismo, medicamentos e outros fatores. Em estudo controlado, 400 mg até 6 h antes de deitar reduziram o sono (Drake 2013).</Note>
       </Card>
       <Card>
         <CardTitle>Registros de hoje</CardTitle>

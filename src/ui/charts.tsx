@@ -196,5 +196,5 @@ export function Spark({ values, color = 'var(--text-2)', height = 28, width = 96
 }
 
 export function ChartEmpty({ children }: { children: ReactNode }) {
-  return <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-line px-6 text-center text-sm text-text-3">{children}</div>;
+  return <div className="flex h-16 items-center justify-center rounded-xl border border-dashed border-line px-4 text-center text-xs text-text-3">{children}</div>;
 }

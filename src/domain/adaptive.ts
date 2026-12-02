@@ -176,7 +176,7 @@ export function evaluateAdjustment({ profile, plans, measurements, logs, today }
     return {
       ...base,
       status: 'goal_reached',
-      title: 'Meta de peso alcançada — hora de revisar o objetivo',
+      title: 'Meta de peso alcançada — revisar objetivo',
       explanation: `Sua média de 7 dias (${fmt(avg7)} kg) alcançou a meta de ${fmt(profile.goalWeightKg, 1)} kg. O sistema não recomenda continuar ganhando peso automaticamente. Revise: manter o peso, definir nova meta, ou ajustar composição corporal com orientação.`,
       evidence,
       confidence: 'moderada',

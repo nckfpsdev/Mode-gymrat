@@ -103,10 +103,10 @@ export function dailyRecommendations(c: Ctx): DailyRecommendation[] {
   }
 
   if (!checkin && nowMin < 14 * 60) {
-    out.push({ key: 'checkin', priority: 2, module: 'recovery', title: 'Faça o check-in matinal', body: 'Leva menos de 1 minuto e permite estimar sua recuperação de hoje.', evidence: ['Nenhum check-in registrado hoje'], confidence: 'alta', limitations: '—', action: { label: 'Check-in', route: '/recuperacao/checkin' } });
+    out.push({ key: 'checkin', priority: 2, module: 'recovery', title: 'Check-in matinal', body: '', evidence: ['Nenhum check-in registrado hoje'], confidence: 'alta', limitations: '—', action: { label: 'Check-in', route: '/recuperacao/checkin' } });
   }
   if (!lastNight && nowMin < 14 * 60) {
-    out.push({ key: 'sleeplog', priority: 3, module: 'sleep', title: 'Registre a noite de sono', body: 'Sem o registro da última noite não é possível relacionar sono e recuperação.', evidence: ['Nenhum registro de sono para hoje'], confidence: 'alta', limitations: '—', action: { label: 'Registrar sono', route: '/sono/registro' } });
+    out.push({ key: 'sleeplog', priority: 3, module: 'sleep', title: 'Registrar sono', body: '', evidence: ['Nenhum registro de sono para hoje'], confidence: 'alta', limitations: '—', action: { label: 'Registrar sono', route: '/sono/registro' } });
   }
 
   if (c.plan && intake.food.items > 0) {
@@ -117,7 +117,7 @@ export function dailyRecommendations(c: Ctx): DailyRecommendation[] {
       out.push({
         key: 'protein_gap', priority: 4, module: 'nutrition',
         title: `Faltam ~${Math.round(gap)} g de proteína`,
-        body: `Você registrou ${Math.round(p)} g de proteína. Faltam aproximadamente ${Math.round(gap)} g para atingir sua meta atual de ${c.plan.proteinG} g. Exemplos: ${Math.round((gap / 32) * 100)} g de frango grelhado ou ${Math.ceil(gap / 6.5)} ovos cozidos.`,
+        body: `${Math.round(p)} g registrados · faltam ~${Math.round(gap)} g (≈ ${Math.round((gap / 32) * 100)} g de frango ou ${Math.ceil(gap / 6.5)} ovos)`,
         evidence: [`${intake.food.items} alimento(s) registrados hoje`, `Completude dos dados de proteína: ${Math.round(comp * 100)}%`],
         confidence: comp > 0.95 ? 'alta' : 'moderada', limitations: 'Conta apenas o que foi registrado até agora.', action: { label: 'Adicionar alimento', route: '/nutricao' },
       });
@@ -130,8 +130,8 @@ export function dailyRecommendations(c: Ctx): DailyRecommendation[] {
     const fatigued = checkin.physicalEnergy <= 2 || checkin.soreness >= 3 || checkin.rested <= 2;
     if ((shortSleep || (lastNight.quality ?? 3) <= 2) && fatigued && todayPlan.kind === 'training') {
       out.push({
-        key: 'sleep_fatigue', priority: 1, module: 'training', title: 'Considere revisar a intensidade do treino de hoje',
-        body: `Você relatou sono ${shortSleep ? `curto (${fmtDuration(m.asleepMin)})` : 'de baixa qualidade'} e fadiga elevada. Opções: manter o treino com RIR 3–4, reduzir 1 série por exercício ou trocar por recuperação ativa.`,
+        key: 'sleep_fatigue', priority: 1, module: 'training', title: 'Reduzir intensidade hoje',
+        body: `Sono ${shortSleep ? fmtDuration(m.asleepMin) : 'ruim'} + fadiga: RIR 3–4 ou −1 série/exercício`,
         evidence: [`Sono estimado: ${fmtDuration(m.asleepMin)}`, `Energia física: ${checkin.physicalEnergy}/5 · dor muscular: ${checkin.soreness}/4`],
         confidence: 'moderada', limitations: 'Heurística baseada em autorrelato; não mede recuperação muscular.', action: { label: 'Ver treino', route: '/treino' },
       });
@@ -140,27 +140,27 @@ export function dailyRecommendations(c: Ctx): DailyRecommendation[] {
 
   const adj = adjustment(c);
   if (adj.status === 'below_range' || adj.status === 'above_range') {
-    out.push({ key: 'adaptive', priority: 5, module: 'nutrition', title: adj.title, body: `${adj.explanation} A proposta só entra em vigor se você aprovar.`, evidence: adj.evidence, confidence: adj.confidence, limitations: adj.limitations.join(' '), action: { label: 'Nutrição Adaptativa', route: '/nutricao/adaptativa' } });
+    out.push({ key: 'adaptive', priority: 5, module: 'nutrition', title: adj.title, body: '', evidence: adj.evidence, confidence: adj.confidence, limitations: adj.limitations.join(' '), action: { label: 'Nutrição Adaptativa', route: '/nutricao/adaptativa' } });
   } else if (adj.status === 'improve_logging') {
-    out.push({ key: 'adaptive_logging', priority: 6, module: 'nutrition', title: 'Seu peso médio pouco mudou — revise os registros', body: `${adj.explanation} Caso os registros nutricionais estejam completos, pode ser apropriado revisar sua ingestão calórica.`, evidence: adj.evidence, confidence: 'baixa', limitations: adj.limitations.join(' '), action: { label: 'Nutrição Adaptativa', route: '/nutricao/adaptativa' } });
+    out.push({ key: 'adaptive_logging', priority: 6, module: 'nutrition', title: 'Peso estável — completar registros', body: '', evidence: adj.evidence, confidence: 'baixa', limitations: adj.limitations.join(' '), action: { label: 'Nutrição Adaptativa', route: '/nutricao/adaptativa' } });
   } else if (adj.status === 'goal_reached') {
     out.push({ key: 'goal', priority: 3, module: 'body', title: adj.title, body: adj.explanation, evidence: adj.evidence, confidence: 'moderada', limitations: 'Peso não distingue músculo de gordura.', action: { label: 'Revisar objetivo', route: '/nutricao/adaptativa' } });
   }
   if (c.s.nutritionPlans.some((p) => p.status === 'proposed')) {
-    out.push({ key: 'pending_plan', priority: 4, module: 'nutrition', title: 'Proposta de ajuste aguardando sua decisão', body: 'Nada muda até você aprovar, rejeitar ou editar.', evidence: [], confidence: 'alta', limitations: '—', action: { label: 'Revisar', route: '/nutricao/adaptativa' } });
+    out.push({ key: 'pending_plan', priority: 4, module: 'nutrition', title: 'Ajuste de metas pendente', body: '', evidence: [], confidence: 'alta', limitations: '—', action: { label: 'Revisar', route: '/nutricao/adaptativa' } });
   }
 
   for (const d of [addDays(c.today, -1), c.today]) {
     const ca = analyzeCaffeineDay(d, c.s.caffeine, c.prefs.sleep, c.tz);
     if (ca.afterCutoff.length) {
-      out.push({ key: `caffeine_${d}`, priority: 5, module: 'sleep', title: 'Cafeína após o horário limite', body: 'Você registrou cafeína após o horário limite. Observe se esse padrão está associado à pior qualidade do sono.', evidence: [ca.warning ?? ''], confidence: 'moderada', limitations: 'Modelo de decaimento educativo; sensibilidade à cafeína varia muito.', action: { label: 'Sleep Lab', route: '/sono' } });
+      out.push({ key: `caffeine_${d}`, priority: 5, module: 'sleep', title: 'Cafeína após o limite', body: '', evidence: [ca.warning ?? ''], confidence: 'moderada', limitations: 'Modelo de decaimento educativo; sensibilidade à cafeína varia muito.', action: { label: 'Sleep Lab', route: '/sono' } });
       break;
     }
   }
 
   const comb = combinedIntake({ plans: c.s.supplementPlans, products: c.s.supplementProducts, foodLogs: c.s.foodLogs, today: c.today });
   for (const e of comb.excesses) {
-    out.push({ key: `ul_${e.key}`, priority: 1, module: 'supplements', title: `Seu consumo combinado de ${NUTRIENT_INDEX[e.key]?.label.toLowerCase()} merece revisão`, body: e.message, evidence: ['Planos de suplementação ativos', 'Média alimentar de 7 dias'], confidence: 'moderada', limitations: 'Depende da completude dos rótulos e dos registros.', action: { label: 'Supplement Lab', route: '/suplementos' } });
+    out.push({ key: `ul_${e.key}`, priority: 1, module: 'supplements', title: `${NUTRIENT_INDEX[e.key]?.label} acima do limite`, body: e.message, evidence: ['Planos de suplementação ativos', 'Média alimentar de 7 dias'], confidence: 'moderada', limitations: 'Depende da completude dos rótulos e dos registros.', action: { label: 'Supplement Lab', route: '/suplementos' } });
   }
   for (const dup of comb.duplicates) {
     out.push({ key: `dup_${dup}`, priority: 6, module: 'supplements', title: 'Ingredientes duplicados', body: `${dup}: verifique se há sobreposição desnecessária.`, evidence: [], confidence: 'alta', limitations: '—', action: { label: 'Supplement Lab', route: '/suplementos' } });
@@ -176,20 +176,20 @@ export function dailyRecommendations(c: Ctx): DailyRecommendation[] {
   const hyd = c.s.hydration.filter((h) => h.date === c.today).reduce((a, h) => a + h.ml, 0);
   const tgt = hydrationTarget(c, c.today);
   if (nowMin >= 15 * 60 && hyd < tgt.min * 0.5) {
-    out.push({ key: 'hydration', priority: 7, module: 'hydration', title: 'Hidratação abaixo da metade da meta', body: `${hyd} ml registrados até agora (meta ${tgt.min}–${tgt.max} ml). Distribua o restante ao longo da tarde e início da noite, sem exageros perto da hora de dormir.`, evidence: [], confidence: 'moderada', limitations: 'Alimentos também contêm água; necessidade varia com clima e suor.', action: { label: 'Hidratação', route: '/hidratacao' } });
+    out.push({ key: 'hydration', priority: 7, module: 'hydration', title: `Água ${hyd} / ${tgt.min} ml`, body: '', evidence: [], confidence: 'moderada', limitations: 'Alimentos também contêm água; necessidade varia com clima e suor.', action: { label: 'Hidratação', route: '/hidratacao' } });
   }
 
   const nr = analyzeNonRestorative(c.s.sleep, c.s.checkins, c.s.caffeine, c.s.sessions, c.prefs.sleep, c.tz, c.today);
   if (nr.professionalAdvice) {
-    out.push({ key: 'sleep_warning', priority: 1, module: 'sleep', title: 'Sinais que merecem avaliação profissional', body: nr.warningSigns.join(' '), evidence: [`${nr.nights} noites analisadas`], confidence: 'moderada', limitations: 'O app não diagnostica distúrbios do sono.', action: { label: 'Por que não acordo descansado?', route: '/sono/nao-reparador' } });
+    out.push({ key: 'sleep_warning', priority: 1, module: 'sleep', title: 'Sono: procurar avaliação', body: nr.warningSigns.join(' '), evidence: [`${nr.nights} noites analisadas`], confidence: 'moderada', limitations: 'O app não diagnostica distúrbios do sono.', action: { label: 'Sono', route: '/sono/nao-reparador' } });
   } else if (nr.enoughData && nr.factors.some((f) => f.present)) {
     const f = nr.factors.filter((x) => x.present).map((x) => x.label.toLowerCase());
-    out.push({ key: 'sleep_factors', priority: 6, module: 'sleep', title: 'Fatores que podem afetar seu sono', body: `Padrões observados: ${f.join(', ')}.`, evidence: [`${nr.nights} noites analisadas`], confidence: 'moderada', limitations: 'Associação não implica causa.', action: { label: 'Analisar', route: '/sono/nao-reparador' } });
+    out.push({ key: 'sleep_factors', priority: 6, module: 'sleep', title: `Sono: ${f.slice(0, 2).join(', ')}`, body: '', evidence: [`${nr.nights} noites analisadas`], confidence: 'moderada', limitations: 'Associação não implica causa.', action: { label: 'Analisar', route: '/sono/nao-reparador' } });
   }
 
   const fat = analyzeFatigue({ today: c.today, tz: c.tz, checkins: c.s.checkins, sleep: c.s.sleep, sessions: c.s.sessions, foodLogs: c.s.foodLogs, plan: c.plan, sleepGoals: c.prefs.sleep });
   if (fat.signals.length >= 2) {
-    out.push({ key: 'fatigue', priority: 2, module: 'recovery', title: 'Padrão de fadiga acumulada', body: fat.suggestions.join(' '), evidence: fat.signals.map((s) => `${s.label}: ${s.detail}`), confidence: 'moderada', limitations: 'Não diagnostica overtraining; nenhuma mudança é aplicada automaticamente.', action: { label: 'Recovery Lab', route: '/recuperacao' } });
+    out.push({ key: 'fatigue', priority: 2, module: 'recovery', title: 'Fadiga acumulada', body: fat.suggestions.join(' '), evidence: fat.signals.map((s) => `${s.label}: ${s.detail}`), confidence: 'moderada', limitations: 'Não diagnostica overtraining; nenhuma mudança é aplicada automaticamente.', action: { label: 'Recovery Lab', route: '/recuperacao' } });
   }
 
   const dismissed = new Set(c.s.recDecisions.filter((d) => d.date === c.today).map((d) => d.key));
@@ -217,33 +217,33 @@ export function checklist(c: Ctx, day = c.today): ChecklistItem[] {
   const within = (val: number | undefined, t: number, lo: number, hi: number) => (val == null ? false : val >= t * lo && val <= t * hi);
   const logged = intake.food.items > 0;
   if (plan) {
-    items.push({ key: 'kcal', label: 'Atingir a meta calórica', auto: logged ? within(v.energy_kcal, plan.kcal, 0.95, 1.1) : null, detail: `${Math.round(v.energy_kcal ?? 0)} / ${plan.kcal} kcal`, route: '/nutricao' });
-    items.push({ key: 'protein', label: 'Atingir a meta de proteína', auto: logged ? (v.protein_g ?? 0) >= plan.proteinG * 0.95 : null, detail: `${Math.round(v.protein_g ?? 0)} / ${plan.proteinG} g`, route: '/nutricao' });
-    items.push({ key: 'carbfat', label: 'Atingir metas de carboidrato e gordura', auto: logged ? within(v.carbs_g, plan.carbsG, 0.9, 1.15) && within(v.fat_g, plan.fatG, 0.85, 1.2) : null, detail: `C ${Math.round(v.carbs_g ?? 0)}/${plan.carbsG} g · G ${Math.round(v.fat_g ?? 0)}/${plan.fatG} g`, route: '/nutricao' });
+    items.push({ key: 'kcal', label: 'Calorias', auto: logged ? within(v.energy_kcal, plan.kcal, 0.95, 1.1) : null, detail: `${Math.round(v.energy_kcal ?? 0)} / ${plan.kcal} kcal`, route: '/nutricao' });
+    items.push({ key: 'protein', label: 'Proteína', auto: logged ? (v.protein_g ?? 0) >= plan.proteinG * 0.95 : null, detail: `${Math.round(v.protein_g ?? 0)} / ${plan.proteinG} g`, route: '/nutricao' });
+    items.push({ key: 'carbfat', label: 'Carbo e gordura', auto: logged ? within(v.carbs_g, plan.carbsG, 0.9, 1.15) && within(v.fat_g, plan.fatG, 0.85, 1.2) : null, detail: `C ${Math.round(v.carbs_g ?? 0)}/${plan.carbsG} g · G ${Math.round(v.fat_g ?? 0)}/${plan.fatG} g`, route: '/nutricao' });
   }
   const fv = c.s.foodLogs.filter((l) => l.date === day && isFruitOrVeg(l.snapshot.category ?? ''));
-  items.push({ key: 'fruitveg', label: 'Consumir frutas e vegetais', auto: fv.length >= 2 ? true : logged ? false : null, detail: `${fv.length} registro(s)`, route: '/nutricao' });
+  items.push({ key: 'fruitveg', label: 'Frutas e vegetais', auto: fv.length >= 2 ? true : logged ? false : null, detail: `${fv.length} registro(s)`, route: '/nutricao' });
   const water = c.s.hydration.filter((h) => h.date === day).reduce((a, h) => a + h.ml, 0);
   const ht = hydrationTarget(c, day);
-  items.push({ key: 'water', label: 'Atingir a meta de hidratação', auto: water >= ht.min, detail: `${water} / ${ht.min} ml`, route: '/hidratacao' });
+  items.push({ key: 'water', label: 'Água', auto: water >= ht.min, detail: `${water} / ${ht.min} ml`, route: '/hidratacao' });
   if (dp.kind === 'training') {
     const done = c.s.sessions.some((s) => s.date === day && s.status === 'completed');
-    items.push({ key: 'workout', label: `Concluir o treino (${dp.label})`, auto: done, route: '/treino' });
+    items.push({ key: 'workout', label: `Treino ${dp.label}`, auto: done, route: '/treino' });
   } else {
-    items.push({ key: 'workout', label: `Cumprir o dia de ${dp.label.toLowerCase()}`, auto: null, detail: 'Confirme manualmente', route: '/recuperacao/dia' });
+    items.push({ key: 'workout', label: dp.label, auto: null, detail: 'Confirme manualmente', route: '/recuperacao/dia' });
   }
   const activeSupp = c.s.supplementPlans.filter((p) => p.active);
   if (activeSupp.length) {
     const taken = activeSupp.filter((p) => c.s.supplementIntakes.some((i) => i.planId === p.id && i.date === day)).length;
-    items.push({ key: 'supps', label: 'Seguir o plano de suplementação', auto: taken === activeSupp.length, detail: `${taken}/${activeSupp.length}`, route: '/suplementos' });
+    items.push({ key: 'supps', label: 'Suplementos', auto: taken === activeSupp.length, detail: `${taken}/${activeSupp.length}`, route: '/suplementos' });
   }
   const cutoff = zonedToInstant(day, c.prefs.sleep.caffeineCutoff, c.tz);
   const late = c.s.caffeine.some((x) => x.date === day && new Date(x.at) > cutoff);
-  items.push({ key: 'caffeine', label: `Respeitar o limite de cafeína (${c.prefs.sleep.caffeineCutoff})`, auto: late ? false : c.now > cutoff || day < c.today ? true : null, route: '/sono/cafeina' });
-  items.push({ key: 'checkin', label: 'Check-in matinal de recuperação', auto: c.s.checkins.some((x) => x.date === day && x.kind === 'morning'), route: '/recuperacao/checkin' });
+  items.push({ key: 'caffeine', label: `Sem café após ${c.prefs.sleep.caffeineCutoff}`, auto: late ? false : c.now > cutoff || day < c.today ? true : null, route: '/sono/cafeina' });
+  items.push({ key: 'checkin', label: 'Check-in', auto: c.s.checkins.some((x) => x.date === day && x.kind === 'morning'), route: '/recuperacao/checkin' });
   const evening = c.prefs.routine.filter((r) => r.kind === 'evening');
   const rl = c.s.routineLogs.find((r) => r.id === `${day}:evening`);
-  items.push({ key: 'routine', label: 'Completar a rotina noturna', auto: evening.length ? (rl?.done.length ?? 0) >= Math.ceil(evening.length * 0.8) : null, detail: `${rl?.done.length ?? 0}/${evening.length}`, route: '/sono/rotina' });
+  items.push({ key: 'routine', label: 'Rotina noturna', auto: evening.length ? (rl?.done.length ?? 0) >= Math.ceil(evening.length * 0.8) : null, detail: `${rl?.done.length ?? 0}/${evening.length}`, route: '/sono/rotina' });
   const nextNight = c.s.sleep.find((s) => s.date === addDays(day, 1) && s.kind === 'main');
   items.push({ key: 'sleep', label: `Dormir ${c.prefs.sleep.durationMinH}–${c.prefs.sleep.durationMaxH} h`, auto: nextNight ? sleepMetrics(nextNight, c.tz).asleepMin >= c.prefs.sleep.durationMinH * 60 : null, detail: 'Avaliado na manhã seguinte', route: '/sono' });
 

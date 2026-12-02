@@ -20,7 +20,6 @@ export default function More() {
   return (
     <Page title="Mais" subtitle={`${c.profile.primaryGoal} · ${c.profile.secondaryGoal}`}>
       <Card className="!p-2">{items.map((n) => <LinkRow key={n.to} icon={n.icon} title={n.label} subtitle={SUB[n.to]} to={n.to} />)}</Card>
-      <p className="px-1 text-center text-xs text-text-3">Hypertrophy OS 3.0 · ferramenta pessoal de bem-estar e treino — não é um sistema de diagnóstico médico.</p>
     </Page>
   );
 }

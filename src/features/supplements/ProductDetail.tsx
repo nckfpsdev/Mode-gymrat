@@ -113,7 +113,6 @@ export default function ProductDetail({ params }: { params: Record<string, strin
         </div>
         <p className="mt-3 text-sm"><b>Hipertrofia:</b> <span className="text-text-2">{ing.hypertrophy}</span></p>
         <p className="text-sm"><b>Recuperação:</b> <span className="text-text-2">{ing.recovery}</span></p>
-        <Note>A evidência citada refere-se ao ingrediente, não a esta formulação comercial específica.</Note>
         <ul className="mt-2 space-y-1 text-xs">{ing.refs.map((r) => REFERENCE_INDEX[r]).filter(Boolean).map((r) => <li key={r.id}><a className="text-accent-ink underline" href={r.url} target="_blank" rel="noopener noreferrer">{r.authors.split(',')[0]} ({r.year}) — {r.title}</a></li>)}</ul>
         <Button className="mt-3" size="sm" variant="ghost" onClick={() => navigate('/suplementos/comparar')}>Comparar com outros produtos</Button>
       </Card>

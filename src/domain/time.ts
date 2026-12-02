@@ -157,3 +157,13 @@ export function newId(prefix = ''): string {
       : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   return prefix ? `${prefix}_${rnd}` : rnd;
 }
+
+/** Compact duration for dense UI: 465 → "7h45", 420 → "7h", 45 → "45min". */
+export function fmtDurationShort(minutes: number): string {
+  if (!Number.isFinite(minutes)) return '—';
+  const m = Math.abs(Math.round(minutes));
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  if (h === 0) return `${r}min`;
+  return `${h}h${r ? pad(r) : ''}`;
+}

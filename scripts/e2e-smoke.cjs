@@ -30,8 +30,8 @@ const check = (name, ok, detail = '') => {
     await page.getByRole('button', { name: 'Continuar' }).click();
     await page.getByRole('button', { name: 'Começar' }).click();
     await page.waitForTimeout(600);
-    check('onboarding completes', await page.getByText('Minha recuperação hoje').isVisible());
-    check('recovery shows insufficient data on first run', await page.getByText('Dados insuficientes').first().isVisible());
+    check('onboarding completes', await page.getByLabel('Minha recuperação hoje').isVisible());
+    check('recovery shows no score on first run', (await page.getByRole('img', { name: 'Recuperação: sem dados' }).count()) > 0);
 
     // Food logging
     await go('/nutricao');
@@ -66,17 +66,20 @@ const check = (name, ok, detail = '') => {
     await page.getByRole('radiogroup', { name: 'Qualidade do sono' }).getByRole('radio', { name: '4' }).click();
     await page.getByRole('button', { name: 'Salvar' }).click();
     await page.waitForTimeout(600);
-    // 22:15 → 06:30 = 8 h 15 opportunity; minus 15 min latency = 8 h estimated sleep
+    // defaults from the 23:30 schedule: in bed 23:15, try 23:30 → wake 07:30; 15 min latency → 7 h 45 asleep, 8 h 15 in bed
     const sleepTxt = await page.locator('main').textContent();
-    check('sleep log saved across midnight (8 h 15 opportunity → 8 h asleep)', sleepTxt.includes('8 h 15') && /Sono estimado.*8 h/.test(sleepTxt));
+    check('sleep log saved across midnight (23:30 → 07:30, 7 h 45 asleep)', sleepTxt.includes('7h45') && sleepTxt.includes('8h15') && sleepTxt.includes('23:30–07:30'));
 
     await go('/');
-    const ring = await page.getByRole('img', { name: /Estimativa de recuperação \d+ de 100/ }).count();
+    const ring = await page.getByRole('img', { name: /Recuperação \d+ de 100/ }).count();
     check('recovery estimate computed once check-in + sleep exist', ring > 0);
 
     // Training
     await go('/treino');
-    await page.getByRole('button', { name: /^Iniciar / }).first().click();
+    // training days show "Iniciar <code>"; recovery days offer manual session buttons
+    const start = page.getByRole('button', { name: /^Iniciar / });
+    if (await start.count()) await start.first().click();
+    else await page.getByRole('button', { name: 'Upper A', exact: true }).click();
     await page.waitForTimeout(600);
     const inputs = page.locator('main input[inputmode="decimal"]');
     await inputs.nth(0).fill('40');

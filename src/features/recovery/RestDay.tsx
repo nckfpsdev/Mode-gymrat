@@ -2,8 +2,7 @@ import { Check, Footprints, Utensils, Droplets, FlaskConical, Moon, Brain, Clipb
 import { useCtx, actions } from '@/state/actions';
 import { checklist, dayPlan, hydrationTarget } from '@/domain/insights';
 import { addDays, fmtDay, weekdayName } from '@/domain/time';
-import { navigate } from '@/app/router';
-import { Button, Card, CardTitle, Note, Page } from '@/ui/kit';
+import { Button, Card, CardTitle, Page } from '@/ui/kit';
 
 export default function RestDay() {
   const c = useCtx();
@@ -44,7 +43,6 @@ export default function RestDay() {
         <CardTitle>Próximos dias de recuperação</CardTitle>
         <ul className="space-y-1 text-sm">{next.map((d) => <li key={d} className="flex justify-between"><span className="capitalize">{weekdayName(d)}, {fmtDay(d)}</span><span className="text-text-2">{dayPlan(d).label}</span></li>)}</ul>
       </Card>
-      <Note>Não é necessário fazer exercício intenso em todos os dias de recuperação. <button className="underline" onClick={() => navigate('/recuperacao/protocolos')}>Ver estratégias de recuperação</button>.</Note>
     </Page>
   );
 }

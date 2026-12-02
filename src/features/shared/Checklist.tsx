@@ -9,7 +9,7 @@ export function Checklist({ items, date, compact }: { items: ChecklistItem[]; da
   return (
     <ul className="divide-y divide-line">
       {items.map((it) => (
-        <li key={it.key} className="flex items-center gap-3 py-2.5">
+        <li key={it.key} className={cx('flex items-center gap-2.5', compact ? 'py-1.5' : 'py-2.5')}>
           <button
             role="checkbox"
             aria-checked={it.done}
@@ -18,7 +18,7 @@ export function Checklist({ items, date, compact }: { items: ChecklistItem[]; da
               tap();
               actions.setChecklist(date, it.key, !it.done);
             }}
-            className={cx('flex size-7 shrink-0 items-center justify-center rounded-lg border transition active:scale-90', it.done ? 'border-transparent bg-accent text-on-accent' : 'border-line-strong bg-bg-2')}
+            className={cx('flex shrink-0 items-center justify-center rounded-md border transition active:scale-90', compact ? 'size-6' : 'size-7', it.done ? 'border-transparent bg-accent text-on-accent' : 'border-line-strong bg-bg-2')}
           >
             {it.done && <Check className="size-4" strokeWidth={3} aria-hidden />}
           </button>

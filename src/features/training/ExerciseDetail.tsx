@@ -2,7 +2,7 @@ import { Dumbbell, Trophy, Target } from 'lucide-react';
 import { useCtx } from '@/state/actions';
 import { exerciseById, exerciseHistory, personalRecords, MUSCLES } from '@/domain/training';
 import { fmtDay } from '@/domain/time';
-import { Badge, Card, CardTitle, Empty, Note, Page, Stat, fmt } from '@/ui/kit';
+import { Badge, Card, CardTitle, Empty, Page, Stat, fmt } from '@/ui/kit';
 import { TimeChart, ChartEmpty } from '@/ui/charts';
 
 export default function ExerciseDetail({ params }: { params: Record<string, string> }) {
@@ -21,7 +21,6 @@ export default function ExerciseDetail({ params }: { params: Record<string, stri
         </div>
         <h3 className="mt-4 mb-1 text-sm font-semibold">Execução</h3>
         <ul className="list-disc space-y-1 pl-5 text-sm text-text-2">{ex.cues.map((q) => <li key={q}>{q}</li>)}</ul>
-        <Note>Demonstrações em vídeo não estão incluídas: não há fonte autorizada integrada. Se houver dor, interrompa e procure orientação de um profissional de educação física.</Note>
         {ex.substitutes.length > 0 && <p className="mt-3 text-xs text-text-2">Substituições: {ex.substitutes.map((id) => exerciseById(id)?.name).filter(Boolean).join(' · ')}</p>}
       </Card>
       <Card>

@@ -124,7 +124,6 @@ function AmountStep({ food, mealId, setMealId, meals, onBack, onDone }: { food: 
         </p>
       </div>
       {food.state === 'raw' && <Note tone="warn">Valores para o alimento <b>cru</b>. Pese antes de cozinhar — o peso cozido muda com a água absorvida ou perdida.</Note>}
-      {food.state === 'cooked' && <Note>Valores para o alimento <b>cozido/preparado</b>. Pese depois de pronto.</Note>}
       <div className="grid grid-cols-2 gap-3">
         <Field label={`Quantidade (${food.unit})`}>
           <NumberInput value={amount} onChange={(v) => { setAmount(v); setLabel(undefined); }} unit={food.unit} autoFocus />

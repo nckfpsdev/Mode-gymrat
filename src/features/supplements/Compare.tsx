@@ -4,7 +4,7 @@ import { useCtx } from '@/state/actions';
 import { productMetrics, recommend, REC_STATE_LABEL } from '@/domain/supplements';
 import { currentWeight } from '@/domain/insights';
 import { INGREDIENT_INDEX } from '@/data/ingredients';
-import { Card, Empty, Note, Page, Pill, fmt, toast } from '@/ui/kit';
+import { Card, Empty, Page, Pill, fmt, toast } from '@/ui/kit';
 
 export default function Compare() {
   const c = useCtx();
@@ -58,7 +58,7 @@ export default function Compare() {
     ['Adequação para você', () => (rec ? REC_STATE_LABEL[rec.state] : '—')],
   ];
   return (
-    <Page title="Comparar produtos" subtitle="Lado a lado com dados verificados — sem ranking" back="/suplementos">
+    <Page title="Comparar produtos" back="/suplementos">
       <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4">{groups.map((g) => <Pill key={g} active={g === ing} onClick={() => { setIng(g); setSel([]); }}>{INGREDIENT_INDEX[g]?.name ?? g}</Pill>)}</div>
       {products.length < 2 ? <Card><Empty icon={GitCompare} title="Cadastre pelo menos dois produtos deste ingrediente" /></Card> : (
         <>
@@ -70,7 +70,6 @@ export default function Compare() {
               <tbody className="tabular">{rows.map(([l, f]) => <tr key={l} className="border-b border-line"><td className="sticky left-0 bg-surface px-3 py-2 text-xs text-text-2">{l}</td>{chosen.map((p) => <td key={p.id} className="px-3 py-2 align-top">{f(p)}</td>)}</tr>)}</tbody>
             </table>
           </Card>
-          <Note>Comparação factual. Preços mudam — confira a data. Para creatina, o custo é calculado por grama de creatina real; para minerais, compare o conteúdo elementar; para ômega-3, EPA + DHA.</Note>
         </>
       )}
     </Page>

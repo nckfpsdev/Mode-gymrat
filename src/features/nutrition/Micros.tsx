@@ -5,7 +5,7 @@ import { dayIntake } from '@/domain/nutrition';
 import { MICRONUTRIENTS, NUTRIENT_INDEX, NOT_IN_TACO, DRI_SOURCE, fmtAmount, type NutrientInfo } from '@/domain/nutrients';
 import { addDays, lastNDays } from '@/domain/time';
 import { navigate } from '@/app/router';
-import { Badge, Card, CardTitle, Disclosure, Note, Page, ProgressBar, Segmented, Sheet, cx } from '@/ui/kit';
+import { Badge, Card, CardTitle, Disclosure, Page, ProgressBar, Segmented, Sheet, cx } from '@/ui/kit';
 
 interface Row {
   info: NutrientInfo;
@@ -94,12 +94,11 @@ export default function Micros() {
   return (
     <Page title="Micronutrientes" subtitle={`Referências: ${DRI_SOURCE}`} back="/nutricao">
       <Segmented label="Visualização" value={view} onChange={setView} options={[{ value: 'map', label: 'Mapa nutricional' }, { value: 'all', label: 'Todos os nutrientes' }]} />
-      <Note>Registros alimentares <b>não diagnosticam deficiências</b>. Nutrientes sem dados na fonte (ex.: vitamina D, B12, selênio não existem na TACO) aparecem como “dados insuficientes” — nunca como zero. Médias consideram apenas dias com registro, encerrando ontem.</Note>
 
       {view === 'map' && (
         <>
           <Card>
-            <CardTitle icon={MapIcon} color="var(--recovery)" hint="Possíveis lacunas recorrentes em ≥60% dos dias avaliados (últimos 7)">Mapa nutricional</CardTitle>
+            <CardTitle icon={MapIcon} color="var(--recovery)">Mapa nutricional</CardTitle>
             {!anyLogs ? (
               <p className="text-sm text-text-2">Registre a alimentação por alguns dias para ver padrões.</p>
             ) : gaps.length === 0 && excess.length === 0 ? (
@@ -128,7 +127,7 @@ export default function Micros() {
             )}
           </Card>
           <Card>
-            <CardTitle icon={Microscope} hint="Sem dados suficientes para avaliar (completude < 80%)">Dados insuficientes ({noData.length})</CardTitle>
+            <CardTitle icon={Microscope}>Dados insuficientes ({noData.length})</CardTitle>
             <div className="flex flex-wrap gap-1.5">
               {noData.map((r) => (
                 <button key={r.info.key} onClick={() => setSel(r)} className="rounded-lg bg-surface-2 px-2 py-1 text-xs text-text-2 hover:text-text">
@@ -202,7 +201,6 @@ function NutrientSheet({ row, onClose }: { row: Row | null; onClose: () => void 
         {i.muscle && <p><b>Desempenho muscular:</b> <span className="text-text-2">{i.muscle}</span></p>}
         {i.recovery && <p><b>Recuperação:</b> <span className="text-text-2">{i.recovery}</span></p>}
         {i.sources && <p><b>Principais fontes:</b> <span className="text-text-2">{i.sources.join(', ')}</span></p>}
-        {i.dataNote && <Note>{i.dataNote}</Note>}
         <Disclosure summary={<span className="flex items-center gap-2"><BookOpen className="size-4" /> Referências</span>}>
           <p>{DRI_SOURCE}. Fichas do NIH Office of Dietary Supplements (ods.od.nih.gov). Composição de alimentos: TACO 4ª ed. (NEPA/UNICAMP).</p>
         </Disclosure>

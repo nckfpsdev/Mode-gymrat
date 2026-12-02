@@ -28,7 +28,7 @@ export default function Training() {
   }
 
   return (
-    <Page title="Treinamento" subtitle="Upper/Lower · 4 dias por semana" actions={<Button size="sm" icon={History} onClick={() => navigate('/treino/historico')}>Histórico</Button>}>
+    <Page title="Treinamento" actions={<Button size="sm" icon={History} onClick={() => navigate('/treino/historico')}>Histórico</Button>}>
       {inProgress && (
         <Card tone="accent">
           <div className="flex items-center justify-between gap-3">
@@ -60,7 +60,7 @@ export default function Training() {
               })}
             </ul>
             {rec.band === 'reduced' || rec.band === 'poor' || rec.painAlert ? (
-              <Note tone="warn">Indicadores de recuperação reduzidos hoje. Considere manter as cargas, trabalhar com RIR 3–4 ou reduzir 1 série por exercício. Nenhuma mudança é feita automaticamente.</Note>
+              <Note tone="warn">Recuperação reduzida: RIR 3–4, −1 série</Note>
             ) : null}
             {!inProgress && !done && <Button className="mt-4" variant="primary" icon={Zap} full onClick={() => start(template.id)}>Iniciar {template.code}</Button>}
           </>
@@ -95,8 +95,8 @@ export default function Training() {
       </Card>
 
       <Card>
-        <CardTitle icon={ListOrdered} hint="Séries de trabalho diretas desta semana · indiretas mostradas à parte">Volume semanal</CardTitle>
-        <div className="space-y-2.5">
+        <CardTitle icon={ListOrdered}>Volume semanal</CardTitle>
+        <div className="space-y-1.5">
           {Object.entries(VOLUME_GROUPS).map(([g, info]) => {
             const t = targets[g];
             const p = performed[g];
@@ -106,7 +106,7 @@ export default function Training() {
               <div key={g}>
                 <div className="mb-1 flex items-baseline justify-between text-sm">
                   <span className="font-medium">{info.label}{c.profile.priorityMuscles.some((m) => info.muscles.includes(m as never)) && <span className="ml-1.5 text-[11px] text-accent-ink">prioridade</span>}</span>
-                  <span className="tabular text-xs text-text-2"><b className="text-text">{p.direct}</b> diretas · +{p.indirect} indiretas · plano {pl.direct} · meta {t.min}–{t.max}</span>
+                  <span className="tabular text-xs text-text-2"><b className="text-text">{p.direct}</b>{p.indirect ? <span className="text-text-3"> +{p.indirect}</span> : null} / {t.min}–{t.max}</span>
                 </div>
                 <div className="relative h-2.5 overflow-hidden rounded-full bg-surface-3" role="img" aria-label={`${info.label}: ${p.direct} séries diretas de meta ${t.min} a ${t.max}`}>
                   <div className="absolute inset-y-0 bg-[color-mix(in_srgb,var(--accent)_22%,transparent)]" style={{ left: `${(t.min / max) * 100}%`, width: `${((t.max - t.min) / max) * 100}%` }} />
@@ -125,14 +125,14 @@ export default function Training() {
           checked={c.prefs.adaptationMode}
           onChange={(v) => actions.updatePrefs({ adaptationMode: v, adaptationStartedOn: v ? c.today : c.prefs.adaptationStartedOn })}
           label="Modo adaptação"
-          description="~60% das séries e RIR 3–4. Indicado para as primeiras 3–4 semanas após inatividade. O volume nunca aumenta automaticamente."
+          description="60% das séries · RIR 3–4"
         />
       </Card>
 
       <Card className="!p-2">
-        <LinkRow icon={BicepsFlexed} color="var(--accent-ink)" title="Especialização de braços" subtitle="Bíceps, tríceps, braquial e antebraços" to="/treino/bracos" />
-        <LinkRow icon={ListOrdered} title="Programa e exercícios" subtitle="Editar séries, repetições, RIR, descanso e substituições" to="/treino/programa" />
-        <LinkRow icon={History} title="Histórico e recordes" subtitle="Sessões anteriores e progressão" to="/treino/historico" />
+        <LinkRow icon={BicepsFlexed} color="var(--accent-ink)" title="Especialização de braços" to="/treino/bracos" />
+        <LinkRow icon={ListOrdered} title="Programa e exercícios" to="/treino/programa" />
+        <LinkRow icon={History} title="Histórico e recordes" to="/treino/historico" />
       </Card>
     </Page>
   );

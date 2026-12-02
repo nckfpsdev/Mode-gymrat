@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { BedDouble, Coffee, HelpCircle, ListChecks, Moon, Pill, Plus, Sunrise } from 'lucide-react';
-import { useCtx, actions } from '@/state/actions';
+import { BedDouble, Coffee, HelpCircle, ListChecks, Pill, Plus } from 'lucide-react';
+import { useCtx } from '@/state/actions';
 import { sleepMetrics, summarizeSleep, sleepAssociations, analyzeCaffeineDay } from '@/domain/sleep';
-import { fmtDay, fmtDuration, fmtHM, hm, lastNDays } from '@/domain/time';
+import { fmtDay, fmtDurationShort, hm, lastNDays } from '@/domain/time';
 import { navigate } from '@/app/router';
-import { Button, Card, CardTitle, LinkRow, Note, Page, ProvenanceBadge, Segmented, Stat, fmt } from '@/ui/kit';
+import { Button, Card, CardTitle, Note, Page, Segmented, fmt } from '@/ui/kit';
 import { TimeChart, ChartEmpty } from '@/ui/charts';
 
 export default function Sleep() {
@@ -17,137 +17,85 @@ export default function Sleep() {
   const last = [...c.s.sleep].filter((s) => s.kind === 'main').sort((a, b) => b.date.localeCompare(a.date))[0];
   const lm = last ? sleepMetrics(last, c.tz) : null;
   const ci = last ? c.s.checkins.find((x) => x.date === last.date && x.kind === 'morning') : undefined;
-  const naps = c.s.sleep.filter((s) => s.kind === 'nap' && s.date === c.today);
   const assoc = useMemo(() => sleepAssociations(c.s.sleep.filter((s) => s.date >= lastNDays(c.today, 90)[0]), c.s.caffeine, c.s.sessions, c.prefs.sleep, c.tz), [c]);
   const caf = analyzeCaffeineDay(c.today, c.s.caffeine, c.prefs.sleep, c.tz);
-  const routineDays = days.filter((d) => {
-    const r = c.s.routineLogs.find((x) => x.id === `${d}:evening`);
-    return r && r.done.length >= Math.ceil(c.prefs.routine.filter((x) => x.kind === 'evening').length * 0.8);
-  }).length;
+  const goalBed = hm(c.prefs.sleep.bedtime) / 60 + (hm(c.prefs.sleep.bedtime) < 720 ? 24 : 0);
   const chart = days.map((d) => {
     const l = c.s.sleep.find((s) => s.date === d && s.kind === 'main');
-    if (!l) return { d, asleep: null, inbed: null, bed: null, wake: null, q: null };
+    if (!l) return { d, asleep: null, bed: null };
     const m = sleepMetrics(l, c.tz);
     let bed = hm(m.bedtimeClock);
     if (bed < 12 * 60) bed += 1440;
-    return { d, asleep: Math.round((m.asleepMin / 60) * 10) / 10, inbed: Math.round((m.timeInBedMin / 60) * 10) / 10, bed: bed / 60, wake: hm(m.wakeClock) / 60, q: l.quality ?? null };
+    return { d, asleep: Math.round((m.asleepMin / 60) * 10) / 10, bed: Math.round((bed / 60) * 100) / 100 };
   });
-  const prov = last?.source === 'health_connect' ? 'device' : 'estimated';
 
   return (
-    <Page title="Sleep Lab" subtitle={`Meta: ${c.prefs.sleep.durationMinH}–${c.prefs.sleep.durationMaxH} h · deitar ${c.prefs.sleep.bedtime} · acordar ${c.prefs.sleep.wake}`} actions={<Button variant="primary" icon={Plus} onClick={() => navigate('/sono/registro')}>Registrar</Button>}>
-      <Segmented label="Lab" value="sleep" onChange={(v) => v === 'recovery' && navigate('/recuperacao')} options={[{ value: 'recovery', label: 'Recovery Lab' }, { value: 'sleep', label: 'Sleep Lab' }]} />
+    <Page title="Sleep Lab" subtitle={`${c.prefs.sleep.bedtime}–${c.prefs.sleep.wake} · meta ${c.prefs.sleep.durationMinH}–${c.prefs.sleep.durationMaxH} h · café ≤${c.prefs.sleep.caffeineCutoff}`} actions={<Button size="sm" variant="primary" icon={Plus} onClick={() => navigate('/sono/registro')}>Noite</Button>}>
+      <Segmented label="Lab" value="sleep" onChange={(v) => v === 'recovery' && navigate('/recuperacao')} options={[{ value: 'recovery', label: 'Recuperação' }, { value: 'sleep', label: 'Sono' }]} />
 
-      <Card tone="sleep">
-        <CardTitle icon={Moon} color="var(--sleep)" hint={last ? `Noite que terminou em ${fmtDay(last.date, { weekday: true })}` : undefined} action={last && <ProvenanceBadge kind={prov} />}>Última noite</CardTitle>
+      <Card tone="sleep" className="!p-3">
         {lm && last ? (
           <>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <Stat label="Sono estimado" value={fmtDuration(lm.asleepMin)} prov={prov} sub={lm.asleepMin >= c.prefs.sleep.durationMinH * 60 ? 'dentro da meta' : `meta ${c.prefs.sleep.durationMinH} h`} />
-              <Stat label="Tempo na cama" value={fmtDuration(lm.timeInBedMin)} sub={`eficiência ${Math.round(lm.efficiency * 100)}%`} />
-              <Stat label="Oportunidade de sono" value={fmtDuration(lm.opportunityMin)} />
-              <Stat label="Horários" value={`${lm.bedtimeClock}–${lm.wakeClock}`} />
-              <Stat label="Para adormecer" value={`${last.latencyMin} min`} prov="self_reported" />
-              <Stat label="Despertares" value={last.awakenings} sub={`${last.awakeMin} min acordado`} prov="self_reported" />
-              <Stat label="Qualidade" value={last.quality ? `${last.quality}/5` : '—'} prov={last.quality ? 'self_reported' : 'missing'} />
-              <Stat label="Acordou descansado?" value={ci ? (ci.restorative ? 'Sim' : 'Não') : '—'} prov={ci ? 'self_reported' : 'missing'} sub={last.morningEnergy ? `energia ${last.morningEnergy}/5` : undefined} />
+            <div className="flex items-baseline justify-between">
+              <p className="tabular text-[24px] font-semibold tracking-[-0.02em]">{fmtDurationShort(lm.asleepMin)}{last.source === 'health_connect' ? <span className="ml-1 text-xs text-text-3">⌚</span> : <span className="ml-1 text-xs text-text-3">≈</span>}</p>
+              <button onClick={() => navigate(`/sono/registro?id=${last.id}`)} className="tabular text-xs text-text-2">{fmtDay(last.date)} · {lm.bedtimeClock}–{lm.wakeClock}</button>
             </div>
-            {last.deviceStages && <p className="mt-3 text-xs text-text-2">Estágios (estimativa do dispositivo{last.deviceOrigin ? `: ${last.deviceOrigin}` : ''}): {Object.entries(last.deviceStages).map(([k, v]) => `${k} ${fmtDuration(v)}`).join(' · ')}</p>}
-            {last.source === 'manual' && <p className="mt-3 text-xs text-text-3">Diário manual não estima estágios do sono. Tempo na cama ≠ tempo dormindo.</p>}
+            <dl className="tabular mt-2 grid grid-cols-4 gap-1 text-center">
+              {[
+                ['Na cama', fmtDurationShort(lm.timeInBedMin)],
+                ['Latência', `${last.latencyMin}′`],
+                ['Despert.', `${last.awakenings}×`],
+                ['Qualid.', last.quality ? `${last.quality}/5` : '—'],
+              ].map(([l, v]) => (
+                <div key={l}><dd className="text-[14px] font-semibold">{v}</dd><dt className="text-[10px] text-text-3">{l}</dt></div>
+              ))}
+            </dl>
+            {ci && !ci.restorative && <p className="mt-2 text-xs text-warn">Acordou sem se sentir descansado</p>}
           </>
         ) : (
-          <div className="py-4 text-center">
-            <p className="text-sm text-text-2">Nenhuma noite registrada.</p>
-            <Button className="mt-3" variant="primary" icon={BedDouble} onClick={() => navigate('/sono/registro')}>Registrar a última noite</Button>
-          </div>
+          <Button variant="primary" full icon={BedDouble} onClick={() => navigate('/sono/registro')}>Registrar última noite</Button>
         )}
-        {naps.length > 0 && <p className="mt-2 text-xs text-text-2">Cochilos hoje: {naps.map((x) => fmtDuration(sleepMetrics(x, c.tz).asleepMin)).join(', ')}</p>}
       </Card>
 
-      <Card className="!p-2">
-        <LinkRow icon={HelpCircle} color="var(--sleep)" title="Por que não estou acordando descansado?" subtitle="Fatores possíveis nos seus registros — sem diagnósticos" to="/sono/nao-reparador" />
-      </Card>
+      {caf.warning && <Note tone="warn" icon={Coffee}>{caf.warning}</Note>}
 
-      <Card>
-        <CardTitle action={<div className="w-48"><Segmented size="sm" label="Período" value={range} onChange={setRange} options={[{ value: '7', label: '7d' }, { value: '30', label: '30d' }, { value: '90', label: '90d' }]} /></div>}>Tendências</CardTitle>
-        <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <Stat label="Sono médio" value={sum.avgAsleepMin != null ? fmtDuration(sum.avgAsleepMin) : '—'} prov={sum.nights ? 'estimated' : 'missing'} sub={`${sum.nights} de ${n} noites registradas`} />
-          <Stat label="Qualidade média" value={sum.avgQuality != null ? fmt(sum.avgQuality, 1) : '—'} unit="/5" />
-          <Stat label="Regularidade" value={sum.regularity ?? '—'} sub={sum.midpointSdMin != null ? `meio do sono ±${Math.round(sum.midpointSdMin)} min` : 'mín. 3 noites'} />
-          <Stat label="Rotina noturna" value={`${routineDays}/${n}`} sub="dias com ≥ 80% concluída" />
+      <Card className="!p-3">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="tabular flex gap-4 text-[13px]">
+            <span><b>{sum.avgAsleepMin != null ? fmtDurationShort(sum.avgAsleepMin) : '—'}</b> <span className="text-text-3">média</span></span>
+            <span><b>{sum.avgQuality != null ? fmt(sum.avgQuality, 1) : '—'}</b> <span className="text-text-3">qualid.</span></span>
+            <span><b>{sum.midpointSdMin != null ? `±${Math.round(sum.midpointSdMin)}′` : '—'}</b> <span className="text-text-3">regul.</span></span>
+          </div>
+          <div className="w-32"><Segmented size="sm" label="Período" value={range} onChange={setRange} options={[{ value: '7', label: '7d' }, { value: '30', label: '30d' }, { value: '90', label: '90d' }]} /></div>
         </div>
         {sum.nights >= 2 ? (
-          <div className="space-y-5">
-            <TimeChart title="Duração do sono" description="Sono estimado e tempo na cama por noite, com a faixa da meta" data={chart} x="d" series={[{ key: 'asleep', label: 'Sono estimado', color: 'var(--sleep)', type: 'bar' }, { key: 'inbed', label: 'Tempo na cama', color: 'var(--text-3)', dashed: true }]} unit="h" fmtX={(v) => fmtDay(String(v))} band={{ y1: c.prefs.sleep.durationMinH, y2: c.prefs.sleep.durationMaxH, label: 'Meta' }} height={190} />
-            <TimeChart title="Horários" description="Horário de dormir e de acordar por noite" data={chart.map((x) => ({ d: x.d, bed: x.bed, wake: x.wake }))} x="d" series={[{ key: 'bed', label: 'Dormir (h)', color: 'var(--sleep)', dot: true }]} fmtX={(v) => fmtDay(String(v))} refLines={[{ y: hm(c.prefs.sleep.bedtime) / 60 + (hm(c.prefs.sleep.bedtime) < 720 ? 24 : 0), label: `Meta ${c.prefs.sleep.bedtime}` }]} height={150} />
-            <p className="text-xs text-text-3">Horário de dormir em horas (24 = meia-noite, 25 = 01:00). Meta: {fmtHM(hm(c.prefs.sleep.bedtime))}.</p>
+          <div className="space-y-3">
+            <TimeChart title="Duração" description="Sono estimado por noite com a faixa da meta" data={chart} x="d" series={[{ key: 'asleep', label: 'Sono', color: 'var(--sleep)', type: 'bar' }]} unit="h" fmtX={(v) => fmtDay(String(v))} band={{ y1: c.prefs.sleep.durationMinH, y2: c.prefs.sleep.durationMaxH, label: 'Meta' }} height={140} />
+            <TimeChart title="Horário de dormir" description="Horário em que tentou dormir (24 = meia-noite)" data={chart.map((x) => ({ d: x.d, bed: x.bed }))} x="d" series={[{ key: 'bed', label: 'Dormir', color: 'var(--sleep)', dot: true }]} fmtX={(v) => fmtDay(String(v))} refLines={[{ y: goalBed, label: c.prefs.sleep.bedtime }]} height={110} />
           </div>
-        ) : <ChartEmpty>Registre pelo menos duas noites para ver tendências.</ChartEmpty>}
+        ) : <ChartEmpty>{sum.nights}/{n} noites</ChartEmpty>}
       </Card>
 
-      <Card>
-        <CardTitle hint="Associação não é causalidade. Mostrado só com ≥ 3 noites em cada grupo (últimos 90 dias).">Padrões nos seus registros</CardTitle>
-        {assoc.length === 0 ? <p className="text-sm text-text-2">Ainda não há dados suficientes para comparar noites com e sem cada fator.</p> : (
-          <ul className="divide-y divide-line">
+      {assoc.length > 0 && (
+        <Card className="!p-3">
+          <CardTitle>Padrões</CardTitle>
+          <ul className="tabular divide-y divide-line text-[13px]">
             {assoc.map((a) => (
-              <li key={a.key} className="py-2.5 text-sm">
-                <p className="font-medium">{a.label}</p>
-                <p className="tabular text-text-2">Com ({a.withN} noites): {fmtDuration(a.sleepWithMin)}{a.qualityWith != null ? `, qualidade ${fmt(a.qualityWith, 1)}` : ''} · Sem ({a.withoutN}): {fmtDuration(a.sleepWithoutMin)}{a.qualityWithout != null ? `, qualidade ${fmt(a.qualityWithout, 1)}` : ''}</p>
+              <li key={a.key} className="flex justify-between gap-2 py-1.5">
+                <span className="min-w-0 truncate">{a.label}</span>
+                <span className="shrink-0 text-text-2">{fmtDurationShort(a.sleepWithMin)} vs {fmtDurationShort(a.sleepWithoutMin)}</span>
               </li>
             ))}
           </ul>
-        )}
-      </Card>
+        </Card>
+      )}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardTitle icon={Coffee} color="var(--fat)" action={<Button size="sm" variant="ghost" onClick={() => navigate('/sono/cafeina')}>Abrir</Button>}>Cafeína hoje</CardTitle>
-          <p className="tabular text-2xl font-semibold">{fmt(caf.totalMg)} <span className="text-sm font-normal text-text-2">mg</span></p>
-          <p className="text-xs text-text-2">Limite: {c.prefs.sleep.caffeineCutoff} · estimativa na hora de dormir: ~{fmt(caf.atBedtimeMg)} mg</p>
-          {caf.warning && <Note tone="warn">{caf.warning}</Note>}
-        </Card>
-        <Card>
-          <CardTitle icon={BedDouble} color="var(--sleep)">Ambiente do quarto</CardTitle>
-          <BedroomChecklist />
-        </Card>
+      <div className="grid grid-cols-2 gap-2">
+        <Button icon={ListChecks} onClick={() => navigate('/sono/rotina')}>Rotina</Button>
+        <Button icon={Coffee} onClick={() => navigate('/sono/cafeina')}>Cafeína{caf.totalMg ? ` ${fmt(caf.totalMg)}mg` : ''}</Button>
+        <Button icon={HelpCircle} onClick={() => navigate('/sono/nao-reparador')}>Não descansado?</Button>
+        <Button icon={Pill} onClick={() => navigate('/sono/suplementos')}>Suplementos</Button>
       </div>
-
-      <Card className="!p-2">
-        <LinkRow icon={ListChecks} color="var(--sleep)" title="Rotina noturna" subtitle="Linha do tempo, timers e modo noturno" to="/sono/rotina" />
-        <LinkRow icon={Sunrise} color="var(--fat)" title="Rotina da manhã" subtitle="Horário fixo, luz natural, check-in" to="/sono/rotina?m=1" />
-        <LinkRow icon={Coffee} title="Inteligência de cafeína" subtitle="Registro e curva educativa de decaimento" to="/sono/cafeina" />
-        <LinkRow icon={Pill} title="Suplementos e sono (educativo)" subtitle="O que a evidência diz — sem recomendações automáticas" to="/sono/suplementos" />
-      </Card>
     </Page>
-  );
-}
-
-function BedroomChecklist() {
-  const c = useCtx();
-  const items = [
-    ['temp', 'Temperatura confortável (fresco)'],
-    ['dark', 'Escuro (cortina, sem luzes de LED)'],
-    ['noise', 'Ruído reduzido (ou ruído branco)'],
-    ['bed', 'Cama e travesseiro confortáveis'],
-    ['air', 'Ventilação'],
-    ['screens', 'Celular fora do alcance da cama'],
-    ['light', 'Luz da noite quente e baixa'],
-  ];
-  const log = c.s.routineLogs.find((r) => r.id === `${c.today}:bedroom`);
-  return (
-    <ul className="space-y-1">
-      {items.map(([id, label]) => {
-        const on = log?.done.includes(id);
-        return (
-          <li key={id}>
-            <label className="flex cursor-pointer items-center gap-3 py-1.5 text-sm">
-              <input type="checkbox" className="size-5 accent-[var(--accent)]" checked={!!on} onChange={() => actions.toggleRoutine(c.today, 'bedroom', id)} />
-              {label}
-            </label>
-          </li>
-        );
-      })}
-      <li className="pt-1 text-xs text-text-3">O app não mede o ambiente — é um checklist de autorrelato.</li>
-    </ul>
   );
 }

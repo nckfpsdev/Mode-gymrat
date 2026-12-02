@@ -7,7 +7,7 @@ import { MeasurementFields, type BodyMeasurement, type MeasurementField, type Pr
 import { addDays, fmtDay, newId, zonedToInstant } from '@/domain/time';
 import { bmi } from '@/domain/metabolic';
 import { fileToDataUrl } from '@/lib/image';
-import { Badge, Button, Card, CardTitle, Disclosure, Empty, Field, IconButton, Note, NumberInput, Page, ProvenanceBadge, Segmented, Select, Sheet, Stat, TextInput, fmt, toast } from '@/ui/kit';
+import { Badge, Button, Card, CardTitle, Disclosure, Empty, Field, IconButton, NumberInput, Page, ProvenanceBadge, Segmented, Select, Sheet, Stat, TextInput, fmt, toast } from '@/ui/kit';
 import { TimeChart, ChartEmpty } from '@/ui/charts';
 
 const LABEL: Record<MeasurementField, string> = {
@@ -61,8 +61,7 @@ export default function Body() {
             <CardTitle icon={ScaleIcon} color="var(--protein)">Peso e média móvel</CardTitle>
             {roll.length >= 2 ? (
               <TimeChart title="Peso corporal" description="Pesagens e média móvel de 7 dias com a meta" data={roll.map((r) => ({ date: r.date, kg: r.kg, avg7: r.avg7 }))} x="date" series={[{ key: 'kg', label: 'Pesagem', color: 'var(--text-3)', dot: true }, { key: 'avg7', label: 'Média 7 dias', color: 'var(--protein)' }]} unit="kg" fmtX={(v) => fmtDay(String(v))} refLines={[{ y: c.profile.goalWeightKg, label: 'Meta', color: 'var(--accent-ink)' }]} />
-            ) : <ChartEmpty>Apenas a linha de base registrada. Pese-se 3–7×/semana para ver a tendência.</ChartEmpty>}
-            <Note>O peso diário oscila com água, glicogênio, sódio, conteúdo intestinal e creatina. Use a média. Ganho de peso não significa apenas ganho muscular.</Note>
+            ) : <ChartEmpty>Pese-se 3–7×/semana</ChartEmpty>}
           </Card>
           <Card>
             <CardTitle icon={Flag} color="var(--accent-ink)">Marcos</CardTitle>
@@ -149,7 +148,7 @@ function MeasureSheet({ open, onClose }: { open: boolean; onClose: () => void })
             <Field key={f} label={LABEL[f]}><NumberInput value={vals[f] ?? ''} onChange={(v) => setVals((x) => ({ ...x, [f]: v }))} unit={UNIT(f)} /></Field>
           ))}
         </div>
-        {typeof vals.bodyFatPct === 'number' && <Field label="Método da % de gordura *" hint="Ex.: DEXA, bioimpedância (marca), dobras cutâneas (protocolo). Estimativas por foto não são aceitas."><TextInput value={method} onChange={(e) => setMethod(e.target.value)} /></Field>}
+        {typeof vals.bodyFatPct === 'number' && <Field label="Método da % de gordura *"><TextInput value={method} onChange={(e) => setMethod(e.target.value)} /></Field>}
         <Field label="Condições"><TextInput value={conditions} onChange={(e) => setConditions(e.target.value)} /></Field>
         <MeasureGuide />
       </div>
@@ -168,7 +167,7 @@ function Photos() {
   return (
     <>
       <Card>
-        <CardTitle icon={Camera} hint="Armazenadas somente neste dispositivo, nunca enviadas">Fotos de progresso</CardTitle>
+        <CardTitle icon={Camera}>Fotos de progresso</CardTitle>
         <div className="flex flex-wrap items-center gap-2">
           <Select label="Pose" value={pose} onChange={setPose} options={Object.entries(POSE).map(([value, label]) => ({ value: value as ProgressPhoto['pose'], label }))} className="w-40" />
           <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent">
@@ -181,7 +180,6 @@ function Photos() {
             }} />
           </label>
         </div>
-        <p className="mt-2 text-xs text-text-3">Para comparar: mesma luz, distância, horário e pose. Fotos estão incluídas nos backups que você exportar.</p>
       </Card>
       <Card>
         <CardTitle icon={Images}>Antes e depois · {POSE[pose]}</CardTitle>

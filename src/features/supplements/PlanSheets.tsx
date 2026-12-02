@@ -58,7 +58,7 @@ export function PlanSheet({ open, onClose, ingredientId, productId, planId }: { 
     }>
       <div className="space-y-3">
         <Field label="Ingrediente"><Select label="Ingrediente" value={ing} onChange={(v) => { setIng(v); setProd(''); }} options={INGREDIENTS.filter((i) => i.category !== 'sleep').map((i) => ({ value: i.id, label: i.name }))} /></Field>
-        <Field label="Produto (opcional)" hint="Selecionar um produto com rótulo permite somar nutrientes ao diário e calcular custos.">
+        <Field label="Produto (opcional)">
           <Select label="Produto" value={prod} onChange={(v) => { setProd(v); const p = c.s.supplementProducts.find((x) => x.id === v); if (p?.label) { setDose(p.label.servingSize); setUnit(p.label.servingUnit); } }} options={[{ value: '', label: 'Sem produto específico' }, ...products.map((p) => ({ value: p.id, label: `${p.manufacturer} · ${p.name}` }))]} />
         </Field>
         <div className="grid grid-cols-2 gap-3">
@@ -75,7 +75,6 @@ export function PlanSheet({ open, onClose, ingredientId, productId, planId }: { 
           ))}
           <Button size="sm" icon={Plus} onClick={() => setTimes((x) => [...x, '18:00'])}>Horário</Button>
         </div>
-        {ing === 'creatine' && <Note>Creatina: a dose aprovada só muda por sua decisão — mudanças de peso não alteram a dose automaticamente. Use todos os dias, inclusive nos de descanso.</Note>}
         {(stim || lateTime) && stim && <Note tone="warn">Estimulante: com sua prioridade de sono, prefira não usar ou use apenas antes do horário limite ({c.prefs.sleep.caffeineCutoff}).</Note>}
         <Toggle checked={active} onChange={setActive} label="Plano ativo" />
         <Toggle checked={rem} onChange={setRem} label="Lembretes" description="Notificações no Android; nunca durante o período de sono." />

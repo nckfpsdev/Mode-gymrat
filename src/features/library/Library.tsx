@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { BookOpen, ExternalLink, Search } from 'lucide-react';
 import { REFERENCES, LIBRARY_TOPICS, EVIDENCE_CLASS_LABEL } from '@/data/references';
 import { norm } from '@/lib/foods';
-import { Badge, Card, Note, Page, Pill, TextInput } from '@/ui/kit';
+import { Badge, Card, Page, Pill, TextInput } from '@/ui/kit';
 
 export default function Library() {
   const [topic, setTopic] = useState<string | null>(null);
@@ -16,7 +16,6 @@ export default function Library() {
         <Pill active={!topic} onClick={() => setTopic(null)}>Todos</Pill>
         {topics.map(([k, l]) => <Pill key={k} active={topic === k} onClick={() => setTopic(k)}>{l}</Pill>)}
       </div>
-      <Note>Artigos do PubMed tiveram título, autores, periódico, ano e DOI conferidos via NCBI E-utilities. Páginas institucionais estão marcadas como “link não reverificado”. As interpretações práticas são resumos deste app — consulte a fonte. Evidência sobre um ingrediente não equivale a evidência sobre um produto comercial.</Note>
       {list.map((r) => (
         <Card key={r.id}>
           <div className="flex flex-wrap items-center gap-1.5">

@@ -42,7 +42,6 @@ export function SupplementToday({ date }: { date?: string }) {
           );
         }),
       )}
-      <li className="px-1 text-[11px] text-text-3">Esqueceu um dia? Apenas retome no dia seguinte — nunca dobre a dose.</li>
     </ul>
   );
 }

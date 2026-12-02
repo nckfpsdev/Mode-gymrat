@@ -6,7 +6,7 @@ import { aggregate } from '@/domain/nutrition';
 import { addDays, fmtDay, newId, weekdayName } from '@/domain/time';
 import { EXAMPLE_DAY } from '@/data/exampleDay';
 import { useFoods } from '@/lib/foods';
-import { Badge, Button, Card, CardTitle, Empty, IconButton, Note, Page, Skeleton, fmt, toast } from '@/ui/kit';
+import { Badge, Button, Card, CardTitle, Empty, IconButton, Page, Skeleton, fmt, toast } from '@/ui/kit';
 
 export default function MealPlan() {
   const c = useCtx();
@@ -22,16 +22,16 @@ export default function MealPlan() {
   const protByMeal = c.prefs.meals.map((m) => ({ m, p: example.filter((e) => e.mealId === m.id && e.food).reduce((a, e) => a + ((e.food!.nutrients.protein_g ?? 0) * e.grams) / 100, 0) }));
 
   return (
-    <Page title="Planejamento de refeições" subtitle="Estrutura do dia e planejamento com valores calculados" back="/nutricao">
+    <Page title="Planejamento de refeições" back="/nutricao">
       <Card>
-        <CardTitle icon={CalendarRange} hint="Horários editáveis em Configurações">Estrutura do dia</CardTitle>
+        <CardTitle icon={CalendarRange}>Estrutura do dia</CardTitle>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {c.prefs.meals.map((m) => <li key={m.id} className="rounded-xl bg-surface-2 px-3 py-2"><p className="tabular text-xs text-text-2">{m.time}</p><p className="text-sm font-medium">{m.label}</p></li>)}
         </ul>
       </Card>
 
       <Card>
-        <CardTitle icon={Wand2} color="var(--accent-ink)" hint="Alimentos acessíveis e comuns no Brasil, valores da TACO">Exemplo de dia calculado</CardTitle>
+        <CardTitle icon={Wand2} color="var(--accent-ink)">Exemplo de dia calculado</CardTitle>
         {loading ? <Skeleton className="h-40" /> : (
           <>
             <div className="tabular mb-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
@@ -43,7 +43,6 @@ export default function MealPlan() {
                 </div>
               ))}
             </div>
-            <Note>Totais calculados agora a partir da TACO — o exemplo <b>não</b> atinge exatamente as metas; as diferenças estão acima. Fibras: {fmt(exTotals.fiber_g)} g. Pese os alimentos no estado indicado (cru/cozido).</Note>
             <div className="mt-3 space-y-3">
               {c.prefs.meals.map((m) => {
                 const items = example.filter((e) => e.mealId === m.id);

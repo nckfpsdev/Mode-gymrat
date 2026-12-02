@@ -48,7 +48,7 @@ export interface RecoveryResult {
 }
 
 export const BAND_LABEL = {
-  favorable: 'Indicadores favoráveis',
+  favorable: 'Favorável',
   moderate: 'Indicadores moderados',
   reduced: 'Indicadores reduzidos',
   poor: 'Indicadores baixos',
@@ -138,11 +138,11 @@ export function computeRecovery(i: RecoveryInput): RecoveryResult {
 export type MuscleState = 'no_recent' | 'residual' | 'favorable' | 'sore' | 'insufficient';
 
 export const MUSCLE_STATE_LABEL: Record<MuscleState, string> = {
-  no_recent: 'Sem treino recente',
-  residual: 'Possível fadiga residual',
-  favorable: 'Indicadores favoráveis',
-  sore: 'Dor relatada',
-  insufficient: 'Dados insuficientes',
+  no_recent: 'Sem treino',
+  residual: 'Fadiga residual',
+  favorable: 'Favorável',
+  sore: 'Dor',
+  insufficient: 'Sem dados',
 };
 
 export interface MuscleStatus {

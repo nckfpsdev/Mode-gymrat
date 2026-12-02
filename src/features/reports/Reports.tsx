@@ -5,11 +5,11 @@ import { weeklyReport, dayPlan } from '@/domain/insights';
 import { dayIntake } from '@/domain/nutrition';
 import { sleepMetrics } from '@/domain/sleep';
 import { dailyWeights } from '@/domain/adaptive';
-import { addDays, daysBetween, fmtDay, lastNDays, weekStart } from '@/domain/time';
+import { addDays, daysBetween, fmtDay, lastNDays} from '@/domain/time';
 import { performedVolume, exerciseHistory, exerciseById, VOLUME_GROUPS } from '@/domain/training';
 import { adherence } from '@/domain/supplements';
 import { saveTextFile, toCsv } from '@/lib/files';
-import { Button, Card, CardTitle, Field, Note, Page, Segmented, Stat, TextInput, fmt, toast } from '@/ui/kit';
+import { Button, Card, CardTitle, Field, Page, Segmented, Stat, TextInput, fmt, toast } from '@/ui/kit';
 import { TimeChart, ChartEmpty } from '@/ui/charts';
 
 const KEY_LIFTS = ['bench_press', 'squat', 'rdl', 'lat_pulldown', 'barbell_curl', 'overhead_cable_ext'];
@@ -61,7 +61,7 @@ export default function Reports() {
   const suppCost = c.s.supplementInventory.filter((i) => i.priceBRL && i.openedOn >= range[0] && i.openedOn <= range[1]).reduce((a, i) => a + (i.priceBRL ?? 0), 0);
 
   return (
-    <Page title="Relatórios" subtitle="Somente conclusões sustentadas pelos seus dados" back="/mais" actions={
+    <Page title="Relatórios" back="/mais" actions={
       <div className="no-print flex gap-2">
         <Button size="sm" icon={Download} onClick={async () => { const p = await saveTextFile(`hypertrophy-os_${range[0]}_${range[1]}.csv`, toCsv(rows), 'text/csv'); toast(`CSV salvo: ${p}`); }}>CSV</Button>
         <Button size="sm" icon={Printer} onClick={() => window.print()}>Imprimir</Button>
@@ -80,10 +80,12 @@ export default function Reports() {
         <Card tone="accent" className="print-break">
           <CardTitle icon={FileText} color="var(--accent-ink)" hint={`${fmtDay(rep.from)} – ${fmtDay(rep.to)}`}>Relatório de hipertrofia e recuperação</CardTitle>
           {([['Principais avanços', rep.improvements], ['Dificuldades', rep.difficulties], ['Possíveis lacunas nutricionais', rep.nutritionGaps], ['Atenção à recuperação', rep.recoveryConcerns], ['Treino e progressão', rep.training], ['Informações faltando', rep.missing], ['Prioridades da próxima semana', rep.priorities]] as const).map(([t, xs]) => (
-            <section key={t} className="mb-3">
-              <h3 className="text-sm font-semibold">{t}</h3>
-              {xs.length ? <ul className="list-disc space-y-0.5 pl-5 text-sm text-text-2">{xs.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="text-sm text-text-3">Nada a destacar com os dados disponíveis.</p>}
-            </section>
+            xs.length > 0 && (
+              <section key={t} className="mb-2">
+                <h3 className="text-[13px] font-semibold">{t}</h3>
+                <ul className="list-disc space-y-0.5 pl-4 text-[13px] text-text-2">{xs.map((x) => <li key={x}>{x}</li>)}</ul>
+              </section>
+            )
           ))}
         </Card>
       )}
@@ -124,7 +126,7 @@ export default function Reports() {
       )}
 
       <Card className="print-break">
-        <CardTitle hint="Séries de trabalho no período (diretas · indiretas)">Volume de treino</CardTitle>
+        <CardTitle>Volume de treino</CardTitle>
         <ul className="tabular grid grid-cols-2 gap-x-6 gap-y-1 text-sm">{Object.entries(VOLUME_GROUPS).map(([g, i]) => <li key={g} className="flex justify-between"><span>{i.label}</span><span className="text-text-2">{vol[g].direct} · {vol[g].indirect}</span></li>)}</ul>
       </Card>
       <Card className="print-break">
@@ -136,7 +138,6 @@ export default function Reports() {
           })}
         </ul>
       </Card>
-      <Note>Conclusões só aparecem quando há dados que as sustentem; dias sem registro não são tratados como zero. Semana iniciada em {fmtDay(weekStart(c.today))}.</Note>
     </Page>
   );
 }

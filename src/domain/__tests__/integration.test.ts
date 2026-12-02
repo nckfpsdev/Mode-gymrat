@@ -1,3 +1,4 @@
+import { SCHEMA_VERSION } from '@/storage/migrations';
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { Store } from '@/state/store';
@@ -160,6 +161,6 @@ describe('catalog v3 (remaining brands)', () => {
     await s.init(a);
     expect(s.snapshot.supplementProducts).toHaveLength(CATALOG.length);
     expect(s.snapshot.supplementProducts.find((p) => p.id === 'cat_growth_creatina_250')!.priceBRL).toBe(1.23);
-    expect(await a.getMeta('schemaVersion')).toBe('3');
+    expect(await a.getMeta('schemaVersion')).toBe(String(SCHEMA_VERSION));
   });
 });
