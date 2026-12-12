@@ -50,7 +50,7 @@ npm run android:apk  # APK de depuração (requer JDK 21 + Android SDK)
 
 ## Princípios aplicados
 
-Evidência antes de suposições · comida antes de suplementos · recuperação antes de volume · nada muda nas metas, no treino ou na suplementação sem aprovação · dados ausentes nunca viram zero · nenhum histórico fabricado (o único peso inicial é 63,90 kg na data da instalação) · privacidade local por padrão.
+Evidência antes de suposições · comida antes de suplementos · recuperação antes de volume · nada muda nas metas, no treino ou na suplementação sem aprovação · dados ausentes nunca viram zero · nenhum histórico fabricado · privacidade local por padrão.
 
 ## Fontes de dados
 
