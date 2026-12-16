@@ -1,6 +1,6 @@
 # Hypertrophy OS 3.0
 
-Sistema operacional pessoal de ciência esportiva para **hipertrofia, nutrição, suplementação, sono e recuperação** — app Android (Capacitor) com versão web responsiva. Local-first, offline, sem conta, sem IA paga.
+App para acompanhar **treinos, alimentação, suplementos, sono e recuperação**. Disponível para Android e web, funciona offline e mantém os dados no dispositivo.
 
 > Ferramenta pessoal de bem-estar e treino. **Não** diagnostica condições médicas, deficiências nutricionais ou distúrbios do sono.
 

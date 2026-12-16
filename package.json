@@ -3,7 +3,7 @@
   "private": true,
   "version": "3.0.0",
   "type": "module",
-  "description": "Hypertrophy OS — sistema pessoal de ciência esportiva, hipertrofia, nutrição, suplementação, sono e recuperação.",
+  "description": "App para acompanhar treinos, alimentação, suplementos, sono e recuperação. Funciona offline e mantém os dados no dispositivo.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
